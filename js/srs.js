@@ -1,0 +1,44 @@
+// 忘却曲線にもとづく復習日の計算。履歴(イベント)だけから状態を組み立てる純粋関数。
+export const INTERVALS = [1, 3, 7, 14, 30, 60]; // 日
+export const CUM_DAYS = 3;                      // 「3日分まとめ」の周期
+
+const pad = n => String(n).padStart(2, '0');
+// 深夜の学習を前日分に数えるため、1日の区切りは午前4時
+export function dayOf(t) {
+  const d = new Date(t - 4 * 3600e3);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+export const dayNum = d => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5);
+export const addDays = (d, n) => new Date((dayNum(d) + n) * 864e5).toISOString().slice(0, 10);
+
+// 間違い→翌日。初回正解→3日後。以後は期日に正解するたび 7→14→30→60日。
+export function step(prev, ok, day) {
+  if (!ok) return { stage: 0, due: addDays(day, INTERVALS[0]), first: prev?.first ?? day, last: day, lapses: (prev?.lapses ?? 0) + 1 };
+  if (!prev) return { stage: 1, due: addDays(day, INTERVALS[1]), first: day, last: day, lapses: 0 };
+  if (day < prev.due) return { ...prev, last: day }; // 期日前の正解では間隔を延ばさない
+  const stage = Math.min(prev.stage + 1, INTERVALS.length - 1);
+  return { ...prev, stage, due: addDays(day, INTERVALS[stage]), last: day };
+}
+
+export function buildCards(events) {
+  const cards = new Map();
+  for (const e of events)
+    if (e.k === 'answer' && e.mode !== 'retry') cards.set(e.item, step(cards.get(e.item), e.ok, e.d));
+  return cards;
+}
+
+export function dueItems(cards, day) {
+  return [...cards].filter(([, c]) => c.due <= day)
+    .sort((a, b) => a[1].due.localeCompare(b[1].due) || a[1].stage - b[1].stage).map(([id]) => id);
+}
+
+// 前回のまとめテスト(なければ学習初日)から3日たったら、その間に触れた項目を全部返す
+export function cumulativeItems(events, day) {
+  const answers = events.filter(e => e.k === 'answer' && e.mode === 'test');
+  const lastCum = events.filter(e => e.k === 'review' && e.cum).map(e => e.d).sort().at(-1);
+  const fresh = answers.filter(e => (!lastCum || e.d >= lastCum) && e.d < day);
+  if (!fresh.length) return [];
+  const from = lastCum ?? fresh.map(e => e.d).sort()[0];
+  if (dayNum(day) - dayNum(from) < CUM_DAYS) return [];
+  return [...new Set(fresh.map(e => e.item))];
+}
