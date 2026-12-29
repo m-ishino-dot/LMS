@@ -13,6 +13,7 @@ export const KINDS = {
   japanese: { label: '国語', subject: '国語', passage: 'show', n: 4, ask: '現代文(自作の評論600〜900字)を passage に書き、choice を3問、80字程度で説明させる free を1問。範囲に古文・漢文が指定されたら、語句と文法を中心に choice で出す。' },
   history: { label: '歴史(日本史・世界史)', subject: '歴史', n: 6, ask: '因果関係を問う choice を5問、100字程度で説明させる論述の free を1問。史実に確信が持てる事項だけを扱う。' },
   geography: { label: '地理', subject: '地理', n: 6, ask: '仕組みや理由を問う choice を5問、100字程度の論述の free を1問。変動する統計の細かい数値は問わない。' },
+  civics: { label: '政治・経済', subject: '政治・経済', n: 6, ask: 'しくみや因果関係を問う choice を5問、100字程度の論述の free を1問。変動する統計の細かい数値や、最近変わった制度は問わない。' },
   science: { label: '理科', subject: '理科', n: 6, ask: '指定された科目と範囲から choice を4問、計算して数値を答える input を1問、理由を説明させる free を1問。' },
 };
 const str = { type: 'string' };

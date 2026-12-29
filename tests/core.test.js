@@ -68,6 +68,12 @@ test('弱点・助言・連続日数・まとめ', () => {
   const now = Date.parse('2027-01-02T12:00:00Z'); assert.match(advice(ev, now)[0], /時制/); assert.match(summaryMarkdown('A', ev, now), /a b \| 6\/12/);
 });
 
+test('動画一覧: 重複なし、テストへつながる、再生回数には確認日がある', () => {
+  const vs = Q.parseVideos(fs.readFileSync('content/videos.tsv', 'utf8')), units = new Set([...gram.map(g => g.unit), 'grammar:auto', ...Object.keys(KINDS).map(k => 'ai:' + k)]);
+  assert.equal(new Set(vs.map(v => v.id)).size, vs.length);
+  for (const v of vs) { assert.match(v.id, /^[\w-]{11}$/); assert.ok(v.title && v.theme && units.has(v.m), v.id); if (v.views) assert.ok(/^20\d\d-\d\d-\d\d$/.test(v.date) && v.ch, v.id); }
+});
+
 function fakeRemote() { const f = new Map(); let n = 0; return { f, list: async () => new Map([...f].map(([p, x]) => [p, x.sha])), read: async sha => [...f.values()].find(x => x.sha === sha).text, write: async (p, text, sha) => { assert.equal(f.get(p)?.sha, sha); const s = 's' + n++; f.set(p, { sha: s, text }); return s; } }; }
 function fakeStore(device) { const all = [], ids = new Set(); return { device, all, merge: r => { const x = r.filter(e => !ids.has(e.id) && ids.add(e.id)); all.push(...x); return x.length; } }; }
 test('2台の履歴が衝突せず同じになる。変化がなければ書かない', async () => {
