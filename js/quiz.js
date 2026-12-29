@@ -26,6 +26,14 @@ export function setItems(set) {
   return set.questions.map((q, i) => ({ ...q, id: `s:${set.id}:${i}`, unit: `set:${set.id}`, subject: set.subject, passage: set.passage, passageMode: set.passageMode, skill: q.skill && `${set.subject}：${q.skill}` }));
 }
 
+// 講義動画の一覧。再生回数は確認できた値だけを持ち、多い順に並べる
+export function parseVideos(tsv) {
+  return tsv.trim().split('\n').map(l => { const [subject, theme, m, id, ch, views, date, title] = l.split('\t'); return { subject, theme, m, id, ch, views: +views || 0, date, title, url: `https://www.youtube.com/watch?v=${id}` }; })
+    .sort((a, b) => b.views - a.views);
+}
+// AIの問題が用意できないときの、動画の要点を思い出して書く問題
+export const recallItem = (t, subject) => ({ id: 'r:' + (t.vid || t.video || t.m), type: 'free', unit: 'recall', subject, skill: `${subject}：動画の要点`, q: `「${t.video || '学んだ範囲'}」の要点を3つ、何も見ずに自分の言葉で書く`, answer: '動画かノートを見返し、要点が3つとも合っているか、理由まで書けているかを確かめる。', explain: '思い出せなかった点を、ノートに1行で書き足す。' });
+
 const glosses = ja => ja.replace(/[〜()（）]/g, '').split('、').map(s => s.trim());
 function distractors(item, pool, rnd) {
   const mine = glosses(item.ja);

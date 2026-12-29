@@ -7,7 +7,7 @@ const { local, all, uid } = St;
 const DEF = { min: { study: 20, test: 5, reflect: 3, rest: 2, review: 5 }, nq: 20, turns: [{ m: 'vocab:2' }, { m: 'grammar:auto' }, { m: 'vocab:2' }, { m: 'grammar:auto' }], schedule: [], who: '1', goal: '', repo: '', token: '', key: '', limit: 20 };
 const saved = local.get('settings', {}); const cfg = { ...DEF, ...saved, min: { ...DEF.min, ...saved.min } };
 const save = () => local.set('settings', cfg);
-let base = [], topics = [], sess = local.get('session'), view = 'home', viewer = cfg.who, count = null, busy = '', away = false, lastSync = '';
+let base = [], topics = [], videos = [], vsub = '', sess = local.get('session'), view = 'home', viewer = cfg.who, count = null, busy = '', away = false, lastSync = '';
 let hideJa = false, aiForm = { kind: 'reading', range: '' };
 
 /* ---- 履歴から読み出すもの ---- */
@@ -16,13 +16,15 @@ const log = e => St.log({ who: cfg.who, ...e });
 const nameOf = who => all.filter(e => e.k === 'name' && e.of === who).at(-1)?.name || `学習者${who}`;
 const sets = () => { const gone = new Set(all.filter(e => e.k === 'setdel').map(e => e.ref)); return all.filter(e => e.k === 'set' && !gone.has(e.set.id)).map(e => e.set).reverse(); };
 const setPool = s => s.words ? s.words.map(w => ({ ...w, id: `w:${s.id}:${w.word}`, unit: `set:${s.id}`, subject: '英語' })) : Q.setItems(s);
-const items = () => [...base, ...sets().flatMap(setPool)];
+const isAi = m => m.startsWith('ai:'), kindOf = m => KINDS[m.slice(3)];
+const items = () => [...base, ...sets().flatMap(setPool), ...(sess?.turns ?? []).filter(t => isAi(t.m)).map(t => Q.recallItem(t, kindOf(t.m).subject))];
 const spent = () => { const m = dayOf(Date.now()).slice(0, 7); return all.filter(e => e.k === 'cost' && e.d.startsWith(m)).reduce((a, e) => a + e.usd, 0); };
 const pending = who => { const done = new Set(all.filter(e => e.k === 'grade').map(e => e.ref)); return mine(who).filter(e => e.k === 'free' && !done.has(e.id)); };
 
 function materials() {
   return [['英単語', Object.entries(Q.LEVELS).map(([l, n]) => [`vocab:${l}`, `英単語 ${n}`])],
     ['英文法', [['grammar:auto', '英文法 おまかせ'], ...topics.map(t => [`grammar:${t.id}`, `英文法 ${t.title}`])]],
+    ['動画・範囲に合わせてAIが出題', Object.entries(KINDS).map(([k, v]) => [`ai:${k}`, `動画のあと ${v.label}`])],
     ['作った問題', sets().map(s => [`set:${s.id}`, `${s.subject} ${s.title}`])]];
 }
 const titleOf = m => materials().flatMap(g => g[1]).find(x => x[0] === m)?.[1] ?? '(削除された教材)';
@@ -59,10 +61,10 @@ function questions(ids) { const pool = items(), by = new Map(pool.map(x => [x.id
 function enter() {
   const c = S.current(sess), turn = sess.turns[c.turn];
   if (c.p === 'study') {
-    turn.r = resolve(turn.m); const cards = buildCards(mine()); let own = items().filter(x => x.unit === turn.r);
+    turn.r = resolve(turn.m); const cards = buildCards(mine()); let own = isAi(turn.m) ? [Q.recallItem(turn, kindOf(turn.m).subject)] : items().filter(x => x.unit === turn.r);
     if (turn.r.startsWith('grammar:')) { const other = base.filter(x => x.unit.startsWith('grammar:') && x.unit !== turn.r && cards.has(x.id)); own = [...own, ...Q.pickItems(other, cards, Math.max(0, Math.min(10, cfg.nq) - own.length))]; }
     else if (own[0]?.type === 'vocab') own = Q.pickItems(own, cards, cfg.nq);
-    turn.ids = own.map(x => x.id); turn.title = titleOf(turn.r);
+    turn.ids = own.map(x => x.id); turn.title = isAi(turn.m) ? turn.video || titleOf(turn.m) : titleOf(turn.r);
   }
   if (S.isQuiz(sess)) {
     const ids = c.p === 'review' ? sess.review : turn.ids, isSet = c.p === 'test' && items().find(x => x.id === ids[0])?.passage;
@@ -72,6 +74,7 @@ function enter() {
   if (c.p === 'reflect') sess.retry = null;
   if (c.p === 'done') { keepAwake(); doSync(); }
   keep(); render(); scrollTo(0, 0);
+  if (c.p === 'study' && isAi(turn.m)) prepare(turn);
 }
 function advance() {
   const c = S.current(sess);
@@ -97,7 +100,7 @@ function finishQuiz() {
   if (c.p === 'test') { // 時間切れの問題は「まだできない」として翌日の復習にまわす
     for (; z.i < z.qs.length; z.i++) record(z.qs[z.i], '', true);
     const t = sess.turns[c.turn]; Object.assign(t, { score: z.ok, total: z.n });
-    log({ k: 'turn', sid: sess.id, mat: t.r, title: t.title, video: t.video || '', min: t.min ?? cfg.min.study, score: z.ok, total: z.n }); doSync();
+    log({ k: 'turn', sid: sess.id, mat: t.r, title: t.title, video: isAi(t.m) ? '' : t.video || '', vid: t.vid || '', min: t.min ?? cfg.min.study, score: z.ok, total: z.n }); doSync();
   } else { log({ k: 'review', cum: sess.cum, score: z.ok, total: z.n }); sess.reviewed = { score: z.ok, total: z.n }; }
   S.next(sess, Date.now()); chime(); enter();
 }
@@ -123,6 +126,14 @@ async function ai(label, job) {
 async function createSet() {
   const f = { ...aiForm }; const r = await ai('make', () => makeSet(cfg.key, { ...f, goal: cfg.goal, weak: Stat.weak(mine()).slice(0, 5).map(w => w.skill) })); if (!r) return;
   log({ k: 'set', set: { id: uid(), ai: true, ...r.set } }); toast(`「${r.set.title}」を作りました`); render(); doSync();
+}
+// 動画を見ている間に問題を作る。間に合わない・キーがない場合は、要点を書き出すテストになる
+async function prepare(turn) {
+  if (!cfg.key || !turn.video || spent() >= cfg.limit) return;
+  const sid = sess.id, i = sess.i, r = await ai('prep', () => makeSet(cfg.key, { kind: turn.m.slice(3), range: turn.video, goal: cfg.goal, weak: Stat.weak(mine()).slice(0, 5).map(w => w.skill) }));
+  if (!r) return;
+  const set = { id: uid(), ai: true, ...r.set }; log({ k: 'set', set });
+  if (sess?.id === sid && sess.i === i) { sess.turns[S.current(sess).turn].ids = Q.setItems(set).map(x => x.id); keep(); render(); }
 }
 async function gradeOne(id) {
   const e = all.find(x => x.id === id), it = items().find(x => x.id === e.item);
@@ -165,10 +176,11 @@ function freeCard(id) {
 function studyBody(t) {
   const by = new Map(items().map(x => [x.id, x])), own = t.ids.map(i => by.get(i)).filter(Boolean);
   const url = /^https:\/\//.test(t.url ?? '') ? t.url : '';
-  const vid = t.video || url ? `<p><b>${esc(t.video || '動画')}</b>を見て学びます。別の画面に移っても、時間は進み続けます。</p>${url ? `<p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">動画を開く</a></p>` : ''}` : '';
+  const vid = t.video || url ? `<p><b>${esc(t.video || '動画')}</b>を見て学びます。別の画面に移っても、時間は進み続けます。</p>${url ? `<p><a class="open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">動画を開く</a></p>` : ''}` : '';
   if (own[0]?.type === 'vocab') return `${vid}<p>この${own.length}語をテストします。意味を隠して、言えるか確かめましょう。</p><button data-act="hide">${hideJa ? '意味を全部見せる' : '意味を隠す'}</button><div class="${hideJa ? 'hide' : ''}">${own.map(w => `<div class="word"><div><b class="en">${esc(w.word)}</b><br><span class="ja" data-act="peek">${esc(w.ja)}</span>${w.ex ? `<br><span class="en">${esc(w.ex)}</span><br><span class="ja sub" data-act="peek">${esc(w.exja)}</span>` : ''}</div>${say(w.word)}</div>`).join('')}</div>`;
   const tp = topics.find(x => 'grammar:' + x.id === t.r);
   if (tp) return `${vid}<h2>${esc(tp.title)}の要点</h2><p>${esc(tp.lesson)}</p><p class="sub">要点を読んだら、手持ちの参考書や動画で同じ単元を進めてください。テストでは、以前に解いた他の単元も混ざります。</p>`;
+  if (isAi(t.m)) return `${vid || '<p>手持ちの教材で学びます。</p>'}<h2>このあとのテスト</h2><p>${busy === 'prep' ? '動画のテーマに合わせて、AIが問題を作っています。そのまま見ていてください。' : own[0].unit !== 'recall' ? `AIが作った${own.length}問を用意しました。` : '学んだ要点を3つ、何も見ずに書き出すテストをします。'}</p><p class="sub">見ながら、大事だと思ったことをノートに3つ書きましょう。</p>`;
   return `${vid}<h2>${esc(t.title)}</h2><p>この範囲を教材やノートで復習してください。時間になると、${own.length}問のテストが始まります。</p>`;
 }
 function missList() {
@@ -212,6 +224,16 @@ function setsView() {
   <h2>作った問題</h2>${sets().map(s => `<details><summary>${esc(s.subject)}　${esc(s.title)}(${(s.words ?? s.questions).length}問)</summary><p class="row"><button class="go" data-act="solve" data-v="${esc(s.id)}">1ターン解く</button><button data-act="plan" data-v="${esc(s.id)}">今日のターンに足す</button><button data-act="delset" data-v="${esc(s.id)}">削除</button></p><details><summary>内容と正解を確認する</summary>${s.ai ? '<p class="sub">AI(Claude)が作った問題です。誤りがありうるため、おかしいと思ったら教材で確かめてください。</p>' : ''}${s.passage ? `<div class="passage">${esc(s.passage)}</div>` : ''}${s.words ? s.words.map(x => `<p>${esc(x.word)}　${esc(x.ja)}</p>`).join('') : s.questions.map((q, i) => `<h3 class="pre">${i + 1}. ${esc(q.q)}</h3>${q.choices ? `<p>${q.choices.map(esc).join(' / ')}</p>` : ''}<p class="maru pre">${esc(q.answer)}</p><p class="pre sub">${esc(q.explain)}</p>`).join('')}</details></details>`).join('') || '<p>まだありません。</p>'}
   <h2>自分の単語帳を入れる</h2><p>1行に1語、「英語, 日本語」の形で貼り付けます。4語以上で4択になります。</p><label>名前<input id="wname" placeholder="例: 学校の単語帳 1〜100"></label><label>単語<textarea id="words" placeholder="take off, 離陸する"></textarea></label><button data-act="addwords">単語帳を追加</button>`;
 }
+const man = n => n >= 1e4 ? `約${(n / 1e4).toFixed(n < 1e5 ? 1 : 0)}万回` : `${n}回`;
+function videoView() {
+  const subs = ['英語', '数学', '国語', '日本史', '世界史', '地理', '政治・経済', '物理', '化学', '生物'].filter(s => videos.some(v => v.subject === s)); vsub = subs.includes(vsub) ? vsub : subs[0];
+  const list = videos.filter(v => v.subject === vsub), seen = new Set(mine().filter(e => e.k === 'turn').map(e => e.vid).filter(Boolean));
+  return `<h1>講義動画で学ぶ</h1><p>YouTubeの講義を、テーマごとに再生回数の多い順で並べています(回数を確認できていないものは後ろ)。見終わると、そのままテストに進みます。</p>
+  <label>教科<select id="vsub">${subs.map(s => `<option ${s === vsub ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+  ${[...new Set(list.map(v => v.theme))].map(th => `<h2>${esc(th)}</h2>${list.filter(v => v.theme === th).map(v => `<div class="turn"><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(v.title)}</b></a><br><span class="sub">${v.ch ? esc(v.ch) + '　' : ''}${v.views ? `${man(v.views)}(${v.date.replaceAll('-', '/')}時点)` : '再生回数は未確認'}${seen.has(v.id) ? '　<b class="maru">学習済み</b>' : ''}</span><p class="row"><button data-act="vstart" data-v="${v.id}">1ターン学ぶ</button><button data-act="vplan" data-v="${v.id}">今日のターンに足す</button></p></div>`).join('')}`).join('')}
+  <p class="sub">${cfg.key ? '英文法の一部は内蔵の問題、ほかは動画のテーマに合わせてAIが作る問題でテストします。' : 'APIキーがない間は、英文法の一部は内蔵の問題、ほかは学んだ要点を書き出すテストになります。'}</p>`;
+}
+const vturn = id => { const v = videos.find(x => x.id === id); return { m: v.m, video: v.title, url: v.url, vid: v.id }; };
 const autoUrl = () => location.origin + location.pathname + '#auto';
 function settings() {
   const num = (k, t, v, a, b) => `<label>${t}<input type="number" inputmode="numeric" data-num="${k}" min="${a}" max="${b}" value="${v}"></label>`;
@@ -233,8 +255,8 @@ function countdown() { return `<div class="count"><h1>まもなく始まりま�
 function render() {
   if (away) { app.innerHTML = '<h1>別のタブで開いています</h1><p>記録が重ならないよう、このタブは止めました。</p><button class="go" data-act="reload">このタブで続ける</button>'; $('#nav').innerHTML = ''; return; }
   const full = sess || count != null; document.body.classList.toggle('busy', !!full);
-  const y = scrollY; app.innerHTML = count != null ? countdown() : sess ? session() : { home, record: record_, sets: setsView, settings }[view](); scrollTo(0, y);
-  $('#nav').innerHTML = full ? '' : [['home', '今日'], ['record', '記録'], ['sets', '問題'], ['settings', '設定']].map(([v, t]) => `<button data-act="go" data-v="${v}" ${v === view ? 'aria-current="page"' : ''}>${t}</button>`).join('');
+  const y = scrollY; app.innerHTML = count != null ? countdown() : sess ? session() : { home, record: record_, sets: setsView, videos: videoView, settings }[view](); scrollTo(0, y);
+  $('#nav').innerHTML = full ? '' : [['home', '今日'], ['record', '記録'], ['videos', '動画'], ['sets', '問題'], ['settings', '設定']].map(([v, t]) => `<button data-act="go" data-v="${v}" ${v === view ? 'aria-current="page"' : ''}>${t}</button>`).join('');
 }
 function go(v) { view = v; if (v === 'record') viewer = cfg.who; render(); scrollTo(0, 0); }
 
@@ -243,6 +265,7 @@ let sure = '';
 const twice = (key, msg) => { if (sure === key) { sure = ''; return true; } sure = key; toast(msg); setTimeout(() => sure = '', 5000); return false; };
 const act = {
   go, start: () => start(cfg.turns), cancel: () => { count = null; render(); }, reload: () => location.reload(), say: v => speak(v), viewer: v => { viewer = v; render(); },
+  vstart: v => start([vturn(v)], false), vplan: v => { if (cfg.turns.length >= 6) return toast('ターンは6つまでです。先に「今日」で1つ外してください'); cfg.turns.push(vturn(v)); save(); toast('今日のターンに足しました'); },
   addturn: () => { cfg.turns.push({ m: cfg.turns.at(-2)?.m ?? 'vocab:2' }); save(); render(); }, delturn: v => { cfg.turns.splice(v, 1); save(); render(); },
   choose(v, el) { const pick = () => sess.retry ? retried(sess.retry.qs[0].choices[v]) : answer(sess.quiz.qs[sess.quiz.i].choices[v]); if (el.parentNode.querySelector('.opt.on')) return; el.classList.add('on'); const q = sess.quiz, i = q?.i; setTimeout(() => { if (sess && sess.quiz === q && q?.i === i) pick(); }, 180); },
   submit() { const v = $('#ans').value; if (!v.trim() && !twice('blank', '空欄です。このまま進むなら、もう一度押してください')) return; sess.retry ? retried(v) : answer(v); },
@@ -264,7 +287,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
 document.addEventListener('input', e => { if (e.target.id === 'range') aiForm.range = e.target.value; });
 document.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
-  if (d.turn) { cfg.turns[d.turn][d.f] = el.value.trim(); save(); }
+  if (d.turn) { const t = cfg.turns[d.turn]; t[d.f] = el.value.trim(); if (d.f !== 'm') delete t.vid; save(); }
+  else if (el.id === 'vsub') { vsub = el.value; render(); }
   else if (d.set) { cfg[d.set] = el.value.trim(); save(); if (d.set === 'who') render(); }
   else if (d.num) { const v = Math.max(+el.min, Math.min(+el.max, Math.round(+el.value) || +el.min)); el.value = v; if (d.num in cfg.min) cfg.min[d.num] = v; else cfg[d.num] = v; save(); }
   else if (d.time) { if (el.value) cfg.schedule[d.time].time = el.value; save(); }
@@ -297,8 +321,8 @@ const fromHash = () => { if (location.hash === '#auto') { history.replaceState(n
 try { const ch = new BroadcastChannel('lms'); ch.onmessage = () => { away = true; render(); }; ch.postMessage('open'); } catch { /* 非対応 */ }
 const text = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
 try {
-  const [v, g] = await Promise.all([text('content/vocab.tsv'), text('content/grammar.json'), St.open()]);
-  topics = JSON.parse(g); base = [...Q.parseVocab(v), ...Q.parseGrammar(topics)];
+  const [v, g, vd] = await Promise.all([text('content/vocab.tsv'), text('content/grammar.json'), text('content/videos.tsv'), St.open()]);
+  topics = JSON.parse(g); videos = Q.parseVideos(vd); base = [...Q.parseVocab(v), ...Q.parseGrammar(topics)];
   cfg.turns = cfg.turns.filter(t => t?.m); if (!cfg.turns.length) cfg.turns = DEF.turns;
   render(); fromHash(); setInterval(beat, 1000); keepAwake(); doSync();
   addEventListener('hashchange', fromHash); document.addEventListener('visibilitychange', () => { keepAwake(); if (document.visibilityState === 'visible' && !sess) doSync(); });
