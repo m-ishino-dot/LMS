@@ -205,3 +205,35 @@ test('実戦: AIの応答を問題に直し、費用を返す', async () => {
   const r = await go(raw); assert.deepEqual(r.drill.blanks, d.blanks); assert.ok(Math.abs(r.cost - 0.012) < 1e-9); assert.match(sent.messages[0].content, /avoid\(避ける\)/);
   await assert.rejects(go({ ...raw, blanks: [] }), e => e.cost > 0);
 });
+
+const W = await import('../js/words.js'), F = await import('../js/files.js'), AI = await import('../js/ai.js');
+test('単語の取り込み: 行の形を読み分け、文章はAIに回す', () => {
+  assert.deepEqual(W.parseLine('12. take off, 離陸する、脱ぐ'), { word: 'take off', ja: '離陸する、脱ぐ' });
+  assert.deepEqual(W.parseLine('abandon 〜を捨てる'), { word: 'abandon', ja: '〜を捨てる' }); assert.deepEqual(W.parseLine('well-being'), { word: 'well-being', ja: '' });
+  assert.deepEqual(W.parseLine('allow O to do\tOが〜するのを許す'), { word: 'allow O to do', ja: 'Oが〜するのを許す' }); assert.equal(W.parseLine('第1章'), undefined);
+  assert.equal(W.asList('The committee decided to abandon the plan because of the cost.\nIt was a hard decision for all of the members.'), null);
+  assert.equal(W.asList('abandon\nadopt 採用する\nAbandon, 捨てる').length, 2);
+  assert.deepEqual(W.fromRows([['番号', '単語', '意味'], ['1', 'abandon', '捨てる', 'He abandoned the old car there yesterday.'], ['2', 'adopt', '採用する']]), [{ word: 'abandon', ja: '捨てる' }, { word: 'adopt', ja: '採用する' }]);
+  assert.deepEqual(F.parseCsv('a,"b, ""c"""\r\nd,e'), [['a', 'b, "c"'], ['d', 'e']]);
+  assert.equal(F.decode(new Uint8Array([0x8e, 0xcc, 0x82, 0xc4, 0x82, 0xe9])), '捨てる');
+});
+test('ボクタン: 同じ語をまとめ、並べ替え・範囲・直し・削除が効く', () => {
+  const w = (src, d, word, level) => ({ id: `w:${src}:${word}`, type: 'vocab', src, d, word, ja: 'x', level }), own = [{ id: 'v:adapt', type: 'vocab', word: 'adapt', ja: '適応する', level: 1 }, { id: 'v:zero', type: 'vocab', word: 'zero', ja: '零', level: 1 }];
+  const items = [...own, w('A', '2027-01-02', 'Adapt'), w('A', '2027-01-02', 'bank', 3), w('B', '2027-01-03', 'cat', 2)], ev = [A('v:adapt', '2027-01-01', true), A('w:A:Adapt', '2027-01-05', true)];
+  const c = W.catalog(items, ev); assert.equal(c.length, 3);
+  const a = c.find(x => x.key === 'adapt'); assert.deepEqual([a.srcs, a.d, a.state, a.ids[0], a.stage], [['A', W.BUILTIN], '2027-01-01', 'kept', 'w:A:Adapt', 2]);
+  assert.deepEqual(W.sorted(c, 'level').map(x => x.key), ['adapt', 'cat', 'bank']); assert.deepEqual(W.sorted(c, 'date').map(x => x.key), ['cat', 'bank', 'adapt']);
+  assert.deepEqual(W.narrow(c, { src: 'A', az: 'A-E', level: '3' }).map(x => x.key), ['bank']);
+  const p = W.patches([{ k: 'word', w: 'bank', ja: '銀行' }, { k: 'word', w: 'cat', del: true }]); assert.deepEqual(W.patched(items, p).filter(x => x.id.startsWith('w:')).map(x => x.ja), ['x', '銀行']);
+  const k = W.pickCheck(Array.from({ length: 30 }, (_, i) => ({ level: i < 24 ? 1 : 3, i })), 10); assert.equal(k.filter(x => x.level === 3).length, 5);
+  assert.match(W.verdict({ 1: [9, 10], 2: [4, 10] }), /標準/); assert.match(W.verdict({ 1: [1, 2] }), /判定していません/);
+});
+test('AI: 語の対応づけ、URLの読み取りの続き、費用の合算', async () => {
+  const reply = (data, stop_reason = 'end_turn') => ({ ok: true, json: async () => ({ stop_reason, content: [{ type: 'text', text: '読みます' }, { type: 'text', text: JSON.stringify(data) }], usage: { input_tokens: 1000, output_tokens: 100 } }) });
+  const x = { word: 'abandon', pos: 'v', ja: '捨てる、断念する', ex: 'He abandoned it.', exja: '彼はそれを捨てた。', level: 2, cefr: 'B2' };
+  const r = await AI.makeWords('k', { list: [{ word: 'Abandons', ja: '' }, { word: 'qq', ja: '' }] }, async () => reply({ words: [{ given: 'Abandons', ...x }, { given: 'other', ...x, word: 'other' }] }));
+  assert.deepEqual(r.words.map(w => [w.given, w.word]), [['abandons', 'abandon']]);
+  let n = 0; const u = await AI.findWords('k', { url: 'https://example.com/a' }, async (_, o) => { const b = JSON.parse(o.body); if (n++) { assert.equal(b.messages.length, 2); return reply({ words: [{ word: 'cat', ja: '' }] }); } assert.equal(b.tools[0].name, 'web_fetch'); return reply({}, 'pause_turn'); });
+  assert.equal(n, 2); assert.equal(u.words.length, 1); assert.ok(Math.abs(u.cost - 0.006) < 1e-9);
+  await assert.rejects(AI.findWords('k', { text: 'a'.repeat(60001) }), /長すぎます/);
+});
