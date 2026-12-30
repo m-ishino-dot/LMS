@@ -1,12 +1,13 @@
 import * as St from './store.js'; import * as Q from './quiz.js'; import * as S from './session.js'; import * as Stat from './stats.js';
 import { dayOf, buildCards, dueItems, cumulativeItems } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet, gradeFree } from './ai.js';
+import { pack, unpack, vault } from './settings.js';
 
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const { local, all, uid } = St;
 const DEF = { min: { study: 20, test: 5, reflect: 3, rest: 2, review: 5 }, nq: 20, turns: [{ m: 'vocab:2' }, { m: 'grammar:auto' }, { m: 'vocab:2' }, { m: 'grammar:auto' }], schedule: [], who: '1', goal: '', repo: '', token: '', key: '', limit: 20 };
 const saved = local.get('settings', {}); const cfg = { ...DEF, ...saved, min: { ...DEF.min, ...saved.min } };
-const save = () => local.set('settings', cfg);
+const save = async () => { cfg.at = Date.now(); const a = local.set('settings', cfg), b = await vault.put(cfg); if (!a && !b) toast('この画面では設定を保存できません。プライベートブラウズを使っていないか確かめてください'); };
 let base = [], topics = [], videos = [], builtin = [], vsub = '', sess = local.get('session'), view = 'home', viewer = cfg.who, count = null, busy = '', away = false, lastSync = '';
 let hideJa = false, aiForm = { kind: 'reading', range: '' };
 
@@ -159,6 +160,7 @@ function home() {
   <p>${r.ids.length ? `最初に復習テストが${r.ids.length}問あります。${r.cum.length ? '3日分のまとめを含みます。' : ''}` : '今日の復習はありません。'}</p>
   <button class="go" data-act="start">はじめる</button>
   <p class="sub">${nx ? `自動開始: ${esc(nx)}` : '開始時刻は「設定」で決められます。'}</p>
+  ${cfg.repo && cfg.token ? '' : '<p class="sub">この画面には、記録の保存先がまだ設定されていません。設定したことがあるなら、「設定」の「設定のひかえ」で戻せます。</p>'}
   <h2>ターンの中身</h2>${cfg.turns.map((t, i) => `<section class="turn"><div class="row"><b class="fix">${i + 1}</b><select data-turn="${i}" data-f="m" aria-label="ターン${i + 1}の教材">${opts(t.m)}</select>${n > 1 ? `<button class="fix" data-act="delturn" data-v="${i}" aria-label="ターン${i + 1}を外す">外す</button>` : ''}</div>
   <details ${t.video || t.url ? 'open' : ''}><summary>先に動画で学ぶ${t.video ? `：${esc(t.video)}` : ''}</summary><label>講座名(スタディサプリ、YouTubeなど)<input data-turn="${i}" data-f="video" value="${esc(t.video)}" placeholder="例: 高3 スタンダード英文法 第5講"></label><label>動画のURL<input type="url" data-turn="${i}" data-f="url" value="${esc(t.url)}" placeholder="https://"></label></details></section>`).join('')}
   ${n < 6 ? '<p><button data-act="addturn">ターンを追加</button></p>' : ''}
@@ -221,7 +223,7 @@ function record_() {
 }
 function builtinView() {
   const last = new Map(mine().filter(e => e.k === 'turn').map(e => [e.mat, e]));
-  return `<h1>応用問題</h1><p>一橋大(経済学部)の二次試験を目標にした内蔵の問題です。標準から始め、7割を超えたら一橋レベルへ進みましょう。APIキーは要りません。記述は、模範解答と採点の目安を見て、自分か保護者が採点します。</p>
+  return `<h1>応用問題</h1><p>一橋大(経済学部)の二次試験を目標にした内蔵の問題です。英語の「文法・語法・会話」は、共通テストから二次の手前の水準です。標準から始め、7割を超えたら一橋レベルへ進みましょう。APIキーは要りません。記述は、模範解答と採点の目安を見て、自分か保護者が採点します。</p>
   ${[...new Set(builtin.map(s => s.group))].map(g => `<h2>${esc(g)}</h2>${builtin.filter(s => s.group === g).map(s => { const e = last.get('set:' + s.id); return `<details><summary>${esc(s.title)}(${esc(s.level)}・${s.questions.length}問)${e ? `　<span class="maru">${e.total ? `${e.score}/${e.total}` : '学習済み'}</span>` : ''}</summary><p class="sub">予習${s.min.study}分、テスト${s.min.test}分</p><p class="row"><button class="go" data-act="solve" data-v="${esc(s.id)}">1ターン解く</button><button data-act="plan" data-v="${esc(s.id)}">今日のターンに足す</button></p></details>`; }).join('')}`).join('')}
   <p class="sub">AI(Claude)が作った自作問題です。数学の答えは計算で検算済みですが、おかしいと思ったら教材や先生に確かめてください。</p>`;
 }
@@ -256,6 +258,9 @@ function settings() {
   <p>このページを開いている間は、時刻になると自動で始まります。閉じていても始めるには、iPhoneの「ショートカット」に次の設定をします。</p>
   <ol><li>「ショートカット」アプリの「オートメーション」で「＋」を押し、「時刻」を選ぶ</li><li>時刻と曜日を決め、「すぐに実行」を選ぶ(「実行の前に尋ねる」がある機種ではオフにする)</li><li>アクションに「URLを開く」を選び、下のURLを入れる</li></ol>
   <p class="row"><input readonly value="${esc(autoUrl())}" aria-label="自動開始のURL"><button class="fix" data-act="copy" data-v="${esc(autoUrl())}">コピー</button></p>
+  <h2>設定のひかえ</h2><p>設定はこの画面の中だけに残ります。Safari、Chrome、ホーム画面のアイコンは保存場所が別々で、アイコンを作り直したときも空から始まります。ひかえを取っておくと、1回貼り付けるだけで全部戻せます。</p>
+  <button data-act="backup">ひかえをコピー</button><p class="sub">ひかえにはトークンとAPIキーが入っています。「パスワード」アプリのメモなど、自分だけが見られる場所に保管し、人に送らないでください。</p>
+  <label>ひかえを貼り付ける<input type="password" id="restore" autocomplete="off"></label><button data-act="restore">設定を戻す</button>
   <h2>GitHubへの保存と共有</h2><p>非公開のリポジトリに保存します。二人の端末に同じリポジトリを設定すると、記録を互いに見られます。</p>
   <label>リポジトリ(所有者/名前)<input data-set="repo" value="${esc(cfg.repo)}" placeholder="owner/lms-data" autocapitalize="off" autocorrect="off"></label>
   <label>アクセストークン<input type="password" data-set="token" value="${esc(cfg.token)}" autocomplete="off"></label>
@@ -292,12 +297,14 @@ const act = {
   delset: v => { if (!twice('del' + v, '削除するなら、もう一度押してください')) return; log({ k: 'setdel', ref: v }); cfg.turns = cfg.turns.filter(t => t.m !== 'set:' + v); if (!cfg.turns.length) cfg.turns = [{ m: 'vocab:2' }]; save(); render(); doSync(); },
   addwords() { const w = Q.parseWordList($('#words').value); if (!w.length) return toast('「英語, 日本語」の形の行が見つかりません'); log({ k: 'set', set: { id: uid(), title: $('#wname').value.trim() || '単語帳', subject: '英語', words: w } }); toast(`${w.length}語を追加しました`); render(); doSync(); },
   addtime: () => { cfg.schedule.push({ id: uid(), time: '19:00', days: [0, 1, 2, 3, 4, 5, 6] }); save(); render(); }, deltime: v => { cfg.schedule.splice(v, 1); save(); render(); },
+  backup: () => navigator.clipboard.writeText(pack(cfg)).then(() => toast('ひかえをコピーしました。自分だけが見られる場所に保管してください'), () => toast('コピーできませんでした。もう一度押してください')),
+  restore() { const c = unpack($('#restore').value); if (!c) return toast('ひかえを読み取れません。全体をコピーしたか確かめてください'); Object.assign(cfg, c, { min: { ...cfg.min, ...c.min } }); if (!cfg.turns.length) cfg.turns = DEF.turns; viewer = cfg.who; save(); render(); toast('設定を戻しました'); doSync(); },
   copy: v => navigator.clipboard.writeText(v).then(() => toast('コピーしました'), () => toast('コピーできません。URLを長押しして選んでください')), sync: () => cfg.repo && cfg.token ? doSync(true) : toast('リポジトリとトークンを入れてください'),
 };
 function retried(given) { const y = sess.retry, q = y.qs.shift(), ok = Q.grade(q, given); log({ k: 'answer', item: q.item, skill: q.skill, subject: q.subject, ok, mode: 'retry', sid: sess.id }); if (!ok) y.qs.push(q); y.fb = { ok, q }; keep(); render(); }
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) act[el.dataset.act](el.dataset.v, el); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ans' && e.target.tagName === 'INPUT' && !e.isComposing) act.submit(); });
-document.addEventListener('input', e => { if (e.target.id === 'range') aiForm.range = e.target.value; });
+document.addEventListener('input', e => { if (e.target.id === 'range') aiForm.range = e.target.value; const k = e.target.dataset.set; if (k && k !== 'who') { cfg[k] = e.target.value.trim(); save(); } }); // 入力欄を離れる前に画面が閉じても残す
 document.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
   if (d.turn) { const t = cfg.turns[d.turn]; t[d.f] = el.value.trim(); if (d.f !== 'm') delete t.vid; save(); }
@@ -334,7 +341,8 @@ const fromHash = () => { if (location.hash === '#auto') { history.replaceState(n
 try { const ch = new BroadcastChannel('lms'); ch.onmessage = () => { away = true; render(); }; ch.postMessage('open'); } catch { /* 非対応 */ }
 const text = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
 try {
-  const [v, g, vd, bs] = await Promise.all([text('content/vocab.tsv'), text('content/grammar.json'), text('content/videos.tsv'), text('content/sets.json'), St.open()]);
+  const [v, g, vd, bs, kept] = await Promise.all([text('content/vocab.tsv'), text('content/grammar.json'), text('content/videos.tsv'), text('content/sets.json'), vault.get(), St.open()]);
+  if (kept && (kept.at ?? 0) > (cfg.at ?? 0)) { Object.assign(cfg, kept, { min: { ...DEF.min, ...kept.min } }); viewer = cfg.who; local.set('settings', cfg); } else if (saved.token || saved.key) vault.put(cfg);
   topics = JSON.parse(g); videos = Q.parseVideos(vd); builtin = JSON.parse(bs); base = [...Q.parseVocab(v), ...Q.parseGrammar(topics), ...builtin.flatMap(Q.setItems)];
   cfg.turns = cfg.turns.filter(t => t?.m); if (!cfg.turns.length) cfg.turns = DEF.turns;
   render(); fromHash(); setInterval(beat, 1000); keepAwake(); doSync();
