@@ -23,7 +23,7 @@ export function parseWordList(text) {
   }).filter(Boolean);
 }
 export function setItems(set) {
-  return set.questions.map((q, i) => ({ ...q, id: `s:${set.id}:${i}`, unit: `set:${set.id}`, subject: set.subject, passage: set.passage, passageMode: set.passageMode, skill: q.skill && `${set.subject}：${q.skill}` }));
+  return set.questions.map((q, i) => ({ ...q, id: `s:${set.id}:${i}`, unit: `set:${set.id}`, subject: set.subject, passage: set.passage, passageMode: set.passageMode, skill: q.skill && `${set.subject}：${q.skill}`, ...(set.each && { each: set.each }) }));
 }
 
 // 講義動画の一覧。再生回数は確認できた値だけを持ち、多い順に並べる
@@ -60,13 +60,20 @@ export function makeQuestion(item, pool, { rnd = Math.random, stage = 0, audio =
   return { ...base, q: form === 'listen' ? '音声を聞いて意味を選ぶ' : item.word, audio: form === 'listen' ? item.word : undefined, choices: shuffle([item, ...d].map(x => x.ja), rnd), answer: item.ja };
 }
 
-const norm = s => String(s).normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.。]$/, '');
+const norm = s => String(s).normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'").replace(/[−‐–]/g, '-').replace(/\s+/g, ' ').trim().replace(/[.。]$/, '');
 // 記述式(free)は null を返し、AIまたは自己採点にまわす
 export function grade(q, given) {
   if (q.kind === 'free') return null;
   if (given == null || given === '') return false;
   if (q.kind === 'choice') return given === q.answer;
   return [q.answer].flat().some(a => norm(a) === norm(given));
+}
+
+// 復習テストに出す項目を選ぶ。1問に数分かかる応用問題(each: 目安の分)は heavy 問までにし、その分だけ時間を足す
+export function pickReview(ids, byId, heavy = 2) {
+  let n = 0;
+  const out = ids.filter(id => !(byId.get(id)?.each > 1) || ++n <= heavy);
+  return { ids: out, extra: out.reduce((a, id) => a + (byId.get(id)?.each > 1 ? byId.get(id).each : 0), 0) };
 }
 
 // 学ぶ項目を選ぶ: 未習 → 定着の浅いもの の順

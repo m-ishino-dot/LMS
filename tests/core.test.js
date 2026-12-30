@@ -96,3 +96,28 @@ test('AIの不正な問題を除き、エラーと費用を扱う', async () => 
   await assert.rejects(makeSet('k', { kind: 'math', weak: [] }, f({ stop_reason: 'refusal', content: [] })), /控え/);
   await assert.rejects(gradeFree('k', { q: 'q', text: 't' }, f({}, 401)), /APIキー/);
 });
+test('内蔵の応用問題は形式が正しく、正解がただ1つ', () => {
+  const sets = JSON.parse(fs.readFileSync(new URL('../content/sets.json', import.meta.url))), seen = new Set();
+  for (const s of sets) {
+    assert.ok(!seen.has(s.id) && seen.add(s.id)); assert.ok(s.title && s.group && s.lesson && s.min.study && s.min.test, s.id);
+    for (const q of s.questions) {
+      assert.ok(q.q && q.answer && q.explain && q.skill, s.id);
+      if (q.type === 'choice') { assert.equal(new Set(q.choices).size, 4); assert.ok(q.choices.includes(q.answer)); } else assert.ok(['input', 'free'].includes(q.type));
+    }
+  }
+  const it = sets.flatMap(Q.setItems); assert.equal(it.length, 89); assert.equal(new Set(it.map(x => x.id)).size, 89);
+});
+test('負の数や分数は、入力の仕方が違っても正解になる', () => {
+  const q = { kind: 'input', answer: '-3/8' };
+  for (const s of ['-3/8', '−3/8', '－３／８', ' -3/8 ']) assert.ok(Q.grade(q, s), s);
+  assert.equal(Q.grade(q, '3/8'), false);
+});
+test('時間のかかる問題は復習で2問までにし、時間を足す', () => {
+  const by = new Map([['a', { each: 3 }], ['b', {}], ['c', { each: 4 }], ['d', { each: 3 }], ['e', { each: 1 }]]);
+  assert.deepEqual(Q.pickReview(['a', 'b', 'c', 'd', 'e'], by), { ids: ['a', 'b', 'c', 'e'], extra: 7 });
+});
+test('教材ごとの時間が、進行と合計時間に反映される', () => {
+  const s = createSession({ id: 'p', now: 0, turns: [{ m: 'x', plan: { study: 10, test: 20 } }, { m: 'y' }], min, review: [] });
+  assert.deepEqual(s.steps.map(x => x.ms / 6e4), [10, 20, 3, 2, 20, 5, 3]);
+  assert.equal(totalMinutes(2, min, [{ study: 10, test: 20 }, undefined]), 63);
+});

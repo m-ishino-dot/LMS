@@ -1,0 +1,1493 @@
+[
+ {
+  "group":"英語 長文(一橋大対策)",
+  "subject":"英語",
+  "passageMode":"show",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":4,
+  "id":"hit-e1",
+  "level":"標準",
+  "title":"コーヒーハウスと保険の誕生",
+  "lesson":"先に語句を確かめ、テストでは「段落ごとに要点を一言」で押さえながら読みます。選択問題は本文の根拠を指でさせるまで決めないこと。",
+  "words":[
+   [
+    "merchant",
+    "商人"
+   ],
+   [
+    "gather",
+    "集まる"
+   ],
+   [
+    "insure",
+    "保険をかける"
+   ],
+   [
+    "cargo",
+    "積み荷"
+   ],
+   [
+    "suppress",
+    "抑圧する、鎮める"
+   ],
+   [
+    "reliable",
+    "信頼できる"
+   ],
+   [
+    "in exchange for",
+    "〜と引き換えに"
+   ]
+  ],
+  "passage":"The first coffeehouse in London opened in 1652. Within a few decades there were hundreds of them, and they had become much more than places to drink. For the price of a penny, a customer could sit for hours, read the newspapers, and listen to conversations about politics, science, or trade. Because people learned so much there for so little money, some called the coffeehouses \"penny universities.\"\n\nNot everyone was pleased. In 1675 King Charles II tried to close them, fearing that people who met there were spreading criticism of his government. The public reaction was so strong that he withdrew the order within days. The coffeehouse had already become part of the life of the city, and it could not easily be taken away.\n\nDifferent coffeehouses attracted different kinds of customers. One, run by Edward Lloyd near the River Thames, was popular with sailors, merchants, and ship owners. Lloyd understood that what his customers wanted most was not coffee but reliable news about ships. Which had arrived? Which had been lost? He collected such information and shared it with his guests. Soon, men who were willing to insure ships began to do business at his tables. In exchange for a payment, they promised to cover the loss if a ship or its cargo never came home.\n\nLloyd himself did not sell insurance. He simply provided a place where people who needed protection could meet people who were willing to take a risk. Yet the market that grew up around his tables survived long after his death, and Lloyd's of London is still one of the best-known names in insurance today. Its story suggests that new institutions are not always designed in advance. Sometimes they appear because the right people, with the right information, happen to sit in the same room.",
+  "questions":[
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"コーヒーハウスが \"penny universities\" と呼ばれたのはなぜか。",
+    "choices":[
+     "わずかな代金で多くの知識を得られたから",
+     "大学の教授が安い料金で講義を開いていたから",
+     "学生だけが1ペニーで入店できる決まりだったから",
+     "入場料の収入が大学の運営に使われていたから"
+    ],
+    "answer":"わずかな代金で多くの知識を得られたから",
+    "explain":"第1段落最終文 Because people learned so much there for so little money が理由。教授の講義や学生限定という記述は本文にない。"
+   },
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"1675年の国王の命令について、本文の内容と合うものはどれか。",
+    "choices":[
+     "人々の強い反発を受け、数日で取り下げられた",
+     "コーヒーハウスの数を減らすことに成功した",
+     "コーヒーの輸入を減らすために出された",
+     "国王の死によって効力を失った"
+    ],
+    "answer":"人々の強い反発を受け、数日で取り下げられた",
+    "explain":"第2段落。so strong that he withdrew the order within days。命令の動機は政府批判が広まることへの恐れで、輸入の問題ではない。"
+   },
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"ロイドの成功の要因として、本文が述べているものはどれか。",
+    "choices":[
+     "客が船についての確かな情報を求めていると見抜いたこと",
+     "ほかの店より質の高いコーヒーを出したこと",
+     "自ら保険を売り、損失を引き受けたこと",
+     "船主から資金を集めて船を所有したこと"
+    ],
+    "answer":"客が船についての確かな情報を求めていると見抜いたこと",
+    "explain":"第3段落 what his customers wanted most was not coffee but reliable news about ships。第4段落に Lloyd himself did not sell insurance とあり、保険を売ったのは誤り。"
+   },
+   {
+    "type":"choice",
+    "skill":"要旨",
+    "q":"この文章が最後に示している考えに最も近いものはどれか。",
+    "choices":[
+     "新しい制度は、計画されなくても人と情報の出会いから生まれることがある",
+     "新しい制度は、政府が支援しなければ長続きしない",
+     "保険の仕組みは、危険をなくすために綿密に設計された",
+     "情報は、無料で公開されたときにだけ価値を持つ"
+    ],
+    "answer":"新しい制度は、計画されなくても人と情報の出会いから生まれることがある",
+    "explain":"最終段落 new institutions are not always designed in advance 以下が結論。not always は部分否定で「必ずしも〜とは限らない」。"
+   },
+   {
+    "type":"free",
+    "skill":"和訳",
+    "q":"次の文を日本語に訳しなさい。\nHe simply provided a place where people who needed protection could meet people who were willing to take a risk.",
+    "answer":"彼は、(損失からの)保護を必要とする人々が、進んで危険を引き受けようとする人々と出会える場所を提供したにすぎなかった。",
+    "explain":"採点の目安(100点): simply「ただ〜だけ」20点/a place を where 節が修飾する構造 30点/2つの who 節をそれぞれの people にかける 30点/be willing to・take a risk の意味 20点。"
+   }
+  ]
+ },
+ {
+  "group":"英語 長文(一橋大対策)",
+  "subject":"英語",
+  "passageMode":"show",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":4,
+  "id":"hit-e2",
+  "level":"標準",
+  "title":"1メートルを測った人々",
+  "lesson":"先に語句を確かめ、テストでは「段落ごとに要点を一言」で押さえながら読みます。選択問題は本文の根拠を指でさせるまで決めないこと。",
+  "words":[
+   [
+    "revolution",
+    "革命"
+   ],
+   [
+    "unit",
+    "単位"
+   ],
+   [
+    "measure",
+    "測る"
+   ],
+   [
+    "distance",
+    "距離"
+   ],
+   [
+    "equator",
+    "赤道"
+   ],
+   [
+    "astronomer",
+    "天文学者"
+   ],
+   [
+    "error",
+    "誤差、誤り"
+   ],
+   [
+    "conceal",
+    "隠す"
+   ]
+  ],
+  "passage":"Before the French Revolution, France had a confusing number of units for length and weight. A unit with the same name could mean one thing in one town and something different in the next. This made trade difficult, and it often allowed powerful people to cheat the poor. The leaders of the Revolution wanted a system that belonged to no king and no single region. It should be, they said, \"for all people, for all time.\"\n\nIn 1791 French scientists proposed that the new unit, the metre, should be taken from the Earth itself. One metre would be one ten-millionth of the distance from the North Pole to the equator. Nobody, of course, could walk that distance with a measuring stick. Instead, two astronomers, Delambre and Méchain, were asked to measure part of the line that runs from Dunkirk, in the north of France, to Barcelona, in Spain. The rest could then be calculated.\n\nThe work was expected to take about a year. It took around seven. The country was at war, and local people who saw strangers looking through instruments on church towers often took them for spies. Both men were arrested more than once.\n\nMéchain faced another problem, and this one troubled him far more. Near Barcelona he found that two sets of his own observations did not agree. The difference was tiny, but he could not explain it. Instead of reporting it, he concealed it, and the secret made him miserable for the rest of his life. Only after his death did Delambre discover the truth in his notebooks.\n\nWe now know that the metre they produced is about 0.2 millimetres too short. The main reason was not Méchain's mistake but the shape of the Earth, which is less regular than anyone had supposed. What Méchain took for a personal failure was in fact a clue to something that science had not yet understood: even careful measurements contain errors, and errors themselves can be studied.",
+  "questions":[
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"革命前のフランスの単位の問題点として、本文に述べられているものはどれか。",
+    "choices":[
+     "同じ名前の単位でも、町によって表す量が違っていた",
+     "単位の数が少なすぎて、小さな物を測れなかった",
+     "国王が単位を毎年変えていた",
+     "外国の単位を使うことが強制されていた"
+    ],
+    "answer":"同じ名前の単位でも、町によって表す量が違っていた",
+    "explain":"第1段落 A unit with the same name could mean one thing in one town and something different in the next. が根拠。"
+   },
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"ドランブルとメシャンが測ったのは何か。",
+    "choices":[
+     "ダンケルクからバルセロナに至る線",
+     "北極から赤道までの全距離",
+     "パリからダンケルクまでの道のり",
+     "赤道の全周"
+    ],
+    "answer":"ダンケルクからバルセロナに至る線",
+    "explain":"第2段落。全体は歩いて測れないので、一部を測り、残りは計算した。設問は「実際に測ったもの」を聞いている。"
+   },
+   {
+    "type":"choice",
+    "skill":"語句・文脈",
+    "q":"第3段落の \"took them for spies\" の意味に最も近いものはどれか。",
+    "choices":[
+     "彼らをスパイだと思い込んだ",
+     "彼らをスパイとして雇った",
+     "彼らをスパイのもとへ連れて行った",
+     "彼らをスパイから守った"
+    ],
+    "answer":"彼らをスパイだと思い込んだ",
+    "explain":"take A for B は「AをB だと(誤って)思う」。最終段落の What Méchain took for a personal failure も同じ用法。"
+   },
+   {
+    "type":"choice",
+    "skill":"要旨",
+    "q":"メシャンの「失敗」を、筆者は最終的にどう評価しているか。",
+    "choices":[
+     "誤差そのものが研究の対象になることを示す手がかりだった",
+     "メートルが不正確になった最大の原因だった",
+     "科学者として許されない重大な不正だった",
+     "地球が完全な球であることの証拠だった"
+    ],
+    "answer":"誤差そのものが研究の対象になることを示す手がかりだった",
+    "explain":"最終段落。メートルのずれの主因は地球の形で、メシャンの誤りではない(not A but B)。a clue to something that science had not yet understood が筆者の評価。"
+   },
+   {
+    "type":"free",
+    "skill":"和訳",
+    "q":"次の文を日本語に訳しなさい。\nOnly after his death did Delambre discover the truth in his notebooks.",
+    "answer":"ドランブルが彼(メシャン)のノートから真実を知ったのは、彼の死後になってからのことだった。",
+    "explain":"採点の目安(100点): Only + 副詞句が文頭に出たための倒置(did Delambre discover)を平叙文の語順で理解 40点/Only after「〜の後になって初めて」30点/2つの his がメシャンを指すとわかる訳 30点。"
+   }
+  ]
+ },
+ {
+  "group":"英語 長文(一橋大対策)",
+  "subject":"英語",
+  "passageMode":"show",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":4,
+  "id":"hit-e3",
+  "level":"一橋",
+  "title":"共有地は悲劇に終わるのか",
+  "lesson":"先に語句を確かめ、テストでは「段落ごとに要点を一言」で押さえながら読みます。選択問題は本文の根拠を指でさせるまで決めないこと。一橋大では、指示語の中身を補った説明と、構文の取れた和訳が要求されます。",
+  "words":[
+   [
+    "the commons",
+    "共有地"
+   ],
+   [
+    "graze",
+    "(家畜に)草を食べさせる"
+   ],
+   [
+    "inevitable",
+    "避けられない"
+   ],
+   [
+    "private ownership",
+    "私的所有"
+   ],
+   [
+    "monitor",
+    "監視する"
+   ],
+   [
+    "violate",
+    "違反する"
+   ],
+   [
+    "assumption",
+    "前提、思い込み"
+   ],
+   [
+    "sustain",
+    "持続させる"
+   ]
+  ],
+  "passage":"Imagine a pasture open to everyone in a village. Each herder gains the full benefit of adding one more cow, while the cost, a little less grass, is divided among all. It therefore seems reasonable for each person to add another animal, and then another, until the grass is gone. In 1968 the biologist Garrett Hardin called this \"the tragedy of the commons,\" and for many readers the lesson was clear. Shared resources are bound to be ruined unless they are either turned into private property or placed under the control of the state.\n\nThe logic is powerful, but it rests on an assumption that is easily overlooked: that the herders never speak to one another. The political scientist Elinor Ostrom spent her career examining what people actually do when they depend on a shared resource. She studied fisheries, forests, and irrigation systems on several continents, and she found that communities had often managed them successfully for centuries, with neither private owners nor government officials in charge.\n\nOne of her examples was Törbel, a village in the Swiss Alps. Since at least the early sixteenth century, its people had followed a simple rule about the summer pastures: no one could send more cows to the mountain than he could feed through the winter. The rule was easy to understand and easy to check. Those who broke it had to pay a fine, and the official who collected the fine was allowed to keep part of it.\n\nOstrom did not claim that cooperation always works. Many of the cases she recorded were failures. What she wanted to know was which conditions made success more likely. Groups tended to last, she found, when the limits of the resource were clear, when those affected by the rules had a voice in changing them, when members watched over one another, and when punishments began lightly and grew heavier only for those who repeatedly broke the rules.\n\nIn 2009 she became the first woman to receive the Nobel Prize in economics. Her work did not so much disprove Hardin's argument as show where it applies. The tragedy is real, but it is a description of what happens in the absence of institutions, not a law of human nature. To treat it as inevitable is to risk destroying, in the name of efficiency, the very arrangements that have kept the grass growing.",
+  "questions":[
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"ハーディンの議論で、各人が牛を増やし続けるのはなぜか。",
+    "choices":[
+     "利益は自分だけのものになり、費用は全員で分担されるから",
+     "牛が増えるほど牧草の成長が速くなるから",
+     "国家が牛の頭数を増やすよう命じるから",
+     "ほかの村人と競争して勝つ喜びがあるから"
+    ],
+    "answer":"利益は自分だけのものになり、費用は全員で分担されるから",
+    "explain":"第1段落第2文。gains the full benefit と the cost ... is divided among all の対比が核心。"
+   },
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"筆者によれば、ハーディンの議論が見落としやすい前提は何か。",
+    "choices":[
+     "牧夫どうしが話し合わないという前提",
+     "牧草が無限にあるという前提",
+     "村の全員が牛を飼っているという前提",
+     "国家が常に正しい判断をするという前提"
+    ],
+    "answer":"牧夫どうしが話し合わないという前提",
+    "explain":"第2段落第1文のコロン以下 that the herders never speak to one another。"
+   },
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"長続きする共同体の条件として、オストロムが挙げていないものはどれか。",
+    "choices":[
+     "最初の違反から重い罰を科すこと",
+     "資源の範囲がはっきりしていること",
+     "規則の影響を受ける人が変更に意見を言えること",
+     "構成員が互いに見守ること"
+    ],
+    "answer":"最初の違反から重い罰を科すこと",
+    "explain":"第4段落。罰は began lightly and grew heavier only for those who repeatedly broke the rules なので「最初から重い罰」は逆。"
+   },
+   {
+    "type":"choice",
+    "skill":"要旨",
+    "q":"オストロムの研究とハーディンの議論の関係を、筆者はどう捉えているか。",
+    "choices":[
+     "議論を否定したというより、当てはまる範囲を明らかにした",
+     "議論が全面的に誤りであることを証明した",
+     "議論を新しい事例によってそのまま裏づけた",
+     "議論とは無関係の問題を扱った"
+    ],
+    "answer":"議論を否定したというより、当てはまる範囲を明らかにした",
+    "explain":"最終段落 did not so much disprove ... as show where it applies。not so much A as B「AというよりむしろB」。"
+   },
+   {
+    "type":"free",
+    "skill":"和訳",
+    "q":"次の文を日本語に訳しなさい。\nTo treat it as inevitable is to risk destroying, in the name of efficiency, the very arrangements that have kept the grass growing.",
+    "answer":"それ(共有地の悲劇)を避けられないものとして扱うことは、効率の名のもとに、牧草を育て続けてきたまさにその仕組みを壊してしまう危険を冒すことである。",
+    "explain":"採点の目安(100点): To treat 〜 is to risk 〜 の「主語+補語」20点/risk doing「〜する危険を冒す」20点/挿入句 in the name of efficiency をはずし、destroying の目的語が the very arrangements だと見抜く 30点/the very「まさにその」10点/keep O doing 20点。it の内容を補えていればなお良い。"
+   },
+   {
+    "type":"free",
+    "skill":"内容説明",
+    "q":"テルベル村の規則が長く守られた理由を、本文に即して70字以内の日本語で説明しなさい。",
+    "answer":"冬に養える数を超える牛を山に送れないという規則が、理解も確認もしやすく、違反者には罰金が科され、徴収役もその一部を得られたから。(64字)",
+    "explain":"採点の目安(100点): 規則の内容(冬に養える頭数まで)30点/わかりやすく確認しやすい 30点/違反に罰金 20点/徴収役が一部を受け取れる(取り締まる動機がある)20点。字数超過は10点減。"
+   }
+  ]
+ },
+ {
+  "group":"英語 長文(一橋大対策)",
+  "subject":"英語",
+  "passageMode":"show",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":4,
+  "id":"hit-e4",
+  "level":"一橋",
+  "title":"時計が変えた労働",
+  "lesson":"先に語句を確かめ、テストでは「段落ごとに要点を一言」で押さえながら読みます。選択問題は本文の根拠を指でさせるまで決めないこと。抽象名詞が主語の文は「何が、どうなった」に開いて訳します。",
+  "words":[
+   [
+    "uniform",
+    "均一の"
+   ],
+   [
+    "schedule",
+    "予定、時刻表"
+   ],
+   [
+    "discipline",
+    "規律"
+   ],
+   [
+    "laborer",
+    "労働者"
+   ],
+   [
+    "convenience",
+    "便利さ"
+   ],
+   [
+    "resist",
+    "抵抗する"
+   ],
+   [
+    "possess",
+    "所有する"
+   ],
+   [
+    "take ... for granted",
+    "〜を当然と思う"
+   ]
+  ],
+  "passage":"For most of history, people worked by the task rather than by the hour. A farmer milked the cows when they needed milking and cut the grain when it was ripe. Such work could be exhausting, but its rhythm came from the work itself. To ask a medieval peasant how many hours he had worked would have been to ask a question that made little sense.\n\nPublic clocks began to appear on the towers of European towns in the fourteenth century. At first they were objects of civic pride as much as instruments, and few of them were accurate. Gradually, however, employers found a use for them. Bells announced when work was to begin and when it might stop. Time, which had once merely passed, could now be bought, sold, and wasted.\n\nThe factory completed the change. A machine that stands idle earns nothing, and dozens of workers cannot tend it unless they arrive together. Factory owners therefore fined those who came late, and some workers suspected, not without reason, that the clocks were being secretly put forward in the morning and back at night. In some mills, it was said, laborers were afraid to carry watches, since knowing the time could cost a man his job. The quarrel was not only about how long people should work, but about who had the right to say what time it was.\n\nRailways then spread the discipline of the factory to whole nations. Until the middle of the nineteenth century, each British town kept its own time according to the sun, so that clocks in Bristol ran about ten minutes behind those in London. Nobody had minded, because nobody could travel fast enough to notice. A railway timetable, however, is useless if each station lives in a different time. In 1840 the Great Western Railway adopted London time along its lines, and other companies followed. In 1880 what the railways had already done in practice became law.\n\nWe now carry the exact time in our pockets and rarely think of it as an invention. Yet the habit of dividing the day into equal, measurable, and marketable units is hardly natural. Today, when messages from work reach us at dinner, the old boundary between working time and our own time is becoming blurred again. We may be returning to the rhythm of the task, but with one important difference: unlike the farmer, we no longer know when the work is done.",
+  "questions":[
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"第1段落で、中世の農民に労働時間を尋ねても意味がないとされるのはなぜか。",
+    "choices":[
+     "仕事の区切りが時間ではなく作業そのもので決まっていたから",
+     "農民は字が読めず、時間を記録できなかったから",
+     "農民の労働時間は法律で一律に決められていたから",
+     "農民は一年の大半を休んで過ごしていたから"
+    ],
+    "answer":"仕事の区切りが時間ではなく作業そのもので決まっていたから",
+    "explain":"people worked by the task rather than by the hour と its rhythm came from the work itself が根拠。"
+   },
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"第3段落の工場での時計をめぐる争いの本質を、筆者はどう捉えているか。",
+    "choices":[
+     "労働の長さだけでなく、時刻を決める権利をめぐる争いだった",
+     "時計の値段が高すぎることをめぐる争いだった",
+     "機械と人間のどちらが正確かをめぐる争いだった",
+     "遅刻の罰金を誰が受け取るかをめぐる争いだった"
+    ],
+    "answer":"労働の長さだけでなく、時刻を決める権利をめぐる争いだった",
+    "explain":"第3段落最終文 not only about A, but about B。強調は B の who had the right to say what time it was にある。"
+   },
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"ブリストルとロンドンの時刻の違いが、長く問題にならなかったのはなぜか。",
+    "choices":[
+     "違いに気づくほど速く移動できる人がいなかったから",
+     "両市の間に人の行き来がまったくなかったから",
+     "鉄道会社が時刻の違いを公表しなかったから",
+     "法律で両市の時刻が統一されていたから"
+    ],
+    "answer":"違いに気づくほど速く移動できる人がいなかったから",
+    "explain":"第4段落 nobody could travel fast enough to notice。「行き来がまったくない」とは書かれていない。"
+   },
+   {
+    "type":"choice",
+    "skill":"要旨",
+    "q":"最終段落で筆者が指摘する、現代人と昔の農民との違いは何か。",
+    "choices":[
+     "現代人は、仕事がいつ終わるのかがわからない",
+     "現代人は、農民より短い時間しか働かない",
+     "現代人は、正確な時刻を知ることができない",
+     "現代人は、仕事と生活の境目がはっきりしている"
+    ],
+    "answer":"現代人は、仕事がいつ終わるのかがわからない",
+    "explain":"最終文 unlike the farmer, we no longer know when the work is done。境目は becoming blurred「あいまいになりつつある」ので、はっきりしているは逆。"
+   },
+   {
+    "type":"free",
+    "skill":"和訳",
+    "q":"次の文を日本語に訳しなさい。\nIn 1880 what the railways had already done in practice became law.",
+    "answer":"1880年には、鉄道がすでに事実上行っていたことが法律になった。",
+    "explain":"採点の目安(100点): what 節全体が主語、became が述語動詞 50点/過去完了 had already done「すでに〜していた」25点/in practice「実際には、事実上」25点。"
+   },
+   {
+    "type":"free",
+    "skill":"要約",
+    "q":"本文全体の要旨を、100字以内の日本語でまとめなさい。",
+    "answer":"昔の労働は作業の区切りに従っていたが、時計と工場、鉄道によって均一の時間に縛られ、時間は売買の対象となった。現代では仕事と私生活の境が再びあいまいになり、しかも仕事の終わりが見えなくなっている。(97字)",
+    "explain":"採点の目安(100点): 作業中心の労働 25点/時計・工場・鉄道による時間の均一化と規律 30点/時間が売買・管理の対象になった 15点/現代の境界のあいまい化と「終わりが見えない」という違い 30点。具体例(ブリストルなど)を並べただけの答案は半分まで。"
+   }
+  ]
+ },
+ {
+  "group":"英語 長文(一橋大対策)",
+  "subject":"英語",
+  "passageMode":"show",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":4,
+  "id":"hit-e5",
+  "level":"一橋",
+  "title":"印刷術と情報の洪水",
+  "lesson":"先に語句を確かめ、テストでは「段落ごとに要点を一言」で押さえながら読みます。選択問題は本文の根拠を指でさせるまで決めないこと。逆接(yet, however)の直後に筆者の主張が来やすいことを意識します。",
+  "words":[
+   [
+    "abundance",
+    "豊富さ、過多"
+   ],
+   [
+    "scholar",
+    "学者"
+   ],
+   [
+    "manuscript",
+    "写本、手書き本"
+   ],
+   [
+    "authority",
+    "権威"
+   ],
+   [
+    "index",
+    "索引"
+   ],
+   [
+    "contradict",
+    "矛盾する、反論する"
+   ],
+   [
+    "rumor",
+    "うわさ"
+   ],
+   [
+    "judgment",
+    "判断(力)"
+   ]
+  ],
+  "passage":"We like to think that information overload began with the internet. In fact, people were complaining of it less than a century after Gutenberg began printing with movable type in the 1450s. In 1545 the Swiss scholar Conrad Gessner published a huge list of books that he hoped would help readers who were lost in what he saw as a harmful abundance of them. His solution to the problem of too many books was, naturally, another book.\n\nWhat had changed was not simply quantity. Before printing, a scholar might spend years with a small number of manuscripts, and the main difficulty was finding a text at all. Now the same scholar could place several books side by side on one desk, and he soon noticed that they contradicted one another. Ancient authorities who had seemed to speak with one voice turned out to disagree about the stars, the human body, and the shape of the world. Doubt, in other words, was one of the first products of the printing press.\n\nThe press did not favor truth over error. It multiplied both with equal speed. Alongside Bibles and works of astronomy came rumors, false prophecies, and books that taught readers how to recognize witches. The pamphlets that spread Luther's ideas after 1517 were answered by others that attacked him, and each side learned that a short, angry text with a striking picture sold better than a careful argument.\n\nYet readers were not helpless. Over the following two centuries they slowly invented tools for dealing with the flood. Alphabetical indexes, page numbers, footnotes, and book reviews, which we now hardly notice, were all either created or made common in this period. Universities and learned societies developed ways of checking claims before accepting them. None of these was part of Gutenberg's plan. They were answers to a problem that his machine had created, and they took far longer to build than the machine itself.\n\nThis history offers comfort, but only of a limited kind. It reminds us that new technologies of information are usually followed by new habits of judgment. It also reminds us how long the interval between the two can be, and how much damage can be done before it ends. The question facing us is not whether we shall learn to live with the present flood, but how quickly, and at whose cost.",
+  "questions":[
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"第1段落最終文の \"naturally\" に込められた筆者の調子として最も適切なものはどれか。",
+    "choices":[
+     "本が多すぎる問題を本で解決しようとしたことへの軽い皮肉",
+     "ゲスナーの方法が自然科学に基づいていたことへの称賛",
+     "問題がひとりでに解決したことへの安心",
+     "当時の人々が自然を愛していたことへの共感"
+    ],
+    "answer":"本が多すぎる問題を本で解決しようとしたことへの軽い皮肉",
+    "explain":"「本が多すぎる」への解決策が「もう1冊の本」だった、という食い違いを面白がっている。naturally はここでは「当然ながら」。"
+   },
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"第2段落で、印刷術が「疑い」を生んだとされるのはなぜか。",
+    "choices":[
+     "複数の本を並べて比べられるようになり、食い違いが見えたから",
+     "印刷の質が悪く、文字を読み間違えることが多かったから",
+     "写本が失われ、原典を確かめられなくなったから",
+     "学者が一冊の本だけを長年かけて読むようになったから"
+    ],
+    "answer":"複数の本を並べて比べられるようになり、食い違いが見えたから",
+    "explain":"place several books side by side と they contradicted one another が根拠。「一冊を長年」は印刷以前の様子。"
+   },
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"第4段落の索引や脚注などについて、本文の内容と合うものはどれか。",
+    "choices":[
+     "印刷機が生んだ問題への対応として、長い時間をかけて整えられた",
+     "グーテンベルクが当初から計画していた",
+     "印刷機が登場する前にすでに広く普及していた",
+     "ルターの思想を広めるために考案された"
+    ],
+    "answer":"印刷機が生んだ問題への対応として、長い時間をかけて整えられた",
+    "explain":"None of these was part of Gutenberg's plan. と took far longer to build than the machine itself。"
+   },
+   {
+    "type":"choice",
+    "skill":"要旨",
+    "q":"最終段落で、歴史が与える慰めが \"of a limited kind\" だとされるのはなぜか。",
+    "choices":[
+     "新しい判断の習慣が育つまでに長い時間と大きな害が伴いうるから",
+     "過去の技術と現代の技術には共通点がまったくないから",
+     "人間は新しい情報技術に決して適応できないから",
+     "印刷術の歴史がまだ十分に研究されていないから"
+    ],
+    "answer":"新しい判断の習慣が育つまでに長い時間と大きな害が伴いうるから",
+    "explain":"how long the interval between the two can be, and how much damage can be done before it ends が制限の中身。適応そのものは否定していない。"
+   },
+   {
+    "type":"free",
+    "skill":"和訳",
+    "q":"次の文を日本語に訳しなさい。\nAncient authorities who had seemed to speak with one voice turned out to disagree about the stars, the human body, and the shape of the world.",
+    "answer":"口をそろえて語っているように見えていた古代の権威たちが、星や人体、世界の形について意見を異にしていることが明らかになった。",
+    "explain":"採点の目安(100点): 主語 Ancient authorities と述語 turned out の対応 30点/had seemed to speak(それまで〜と思われていた)25点/with one voice「異口同音に」20点/turn out to「〜だと判明する」25点。"
+   },
+   {
+    "type":"free",
+    "skill":"内容説明",
+    "q":"第3段落の \"The press did not favor truth over error.\" とはどういうことか。本文の例を使い、80字以内の日本語で説明しなさい。",
+    "answer":"印刷機は真実だけを広めたのではなく、聖書や天文学の書物と同じ速さで、うわさや偽の予言、魔女の見分け方を説く本のような誤った情報も増やしたということ。(74字)",
+    "explain":"採点の目安(100点): 真実と誤りを区別せず両方を広めた 40点/同じ速さで増やした 20点/真実の側と誤りの側の例を1つずつ 40点。"
+   }
+  ]
+ },
+ {
+  "group":"英語 長文(一橋大対策)",
+  "subject":"英語",
+  "passageMode":"show",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":4,
+  "id":"hit-e6",
+  "level":"一橋",
+  "title":"数字が目標になるとき",
+  "lesson":"先に語句を確かめ、テストでは「段落ごとに要点を一言」で押さえながら読みます。選択問題は本文の根拠を指でさせるまで決めないこと。経済・社会を扱う評論です。具体例が何を示すためのものかを意識します。",
+  "words":[
+   [
+    "national income",
+    "国民所得"
+   ],
+   [
+    "welfare",
+    "福祉、幸福"
+   ],
+   [
+    "indicator",
+    "指標"
+   ],
+   [
+    "unpaid",
+    "無給の"
+   ],
+   [
+    "deliberately",
+    "意図的に"
+   ],
+   [
+    "distort",
+    "ゆがめる"
+   ],
+   [
+    "cease to",
+    "〜しなくなる"
+   ],
+   [
+    "substitute",
+    "代用品"
+   ]
+  ],
+  "passage":"In the early 1930s the American government knew that the economy was collapsing, but it could not say by how much. It asked the economist Simon Kuznets to find out. His report, delivered in 1934, was a remarkable achievement: for the first time, the country's income over several years could be seen in a single table. Out of such work grew the figure we now call gross domestic product, or GDP.\n\nKuznets himself was uneasy about how the number might be used. In the same report he warned that the welfare of a nation could hardly be judged from its income alone. The figure left out unpaid work in the home, and it said nothing about how income was shared, or about how unpleasant the work that produced it might be. A factory that pollutes a river adds to national income, and so does the money spent on cleaning the river afterwards.\n\nHis warning was politely remembered and widely ignored. It is easy to see why. A single number can be compared across countries and across years, printed in a headline, and promised in an election. What it leaves out can only be described, and descriptions do not fit into a graph.\n\nThe trouble grows when a measure becomes a goal. In 1975 the British economist Charles Goodhart made an observation about monetary policy that has since been given a more general form: once a measure becomes a target, it ceases to be a good measure. If schools are judged only by examination results, teachers may be tempted to drop whatever is not examined. If hospitals are judged by waiting times, there are ways of shortening the list that do not involve treating anyone. Nobody need be dishonest. People simply give their attention to what is counted, and the number improves while the thing it was supposed to represent does not.\n\nNone of this is an argument against measuring. A government that refused to count would be not wise but blind, and those with the least power would be the first to be overlooked. The point is rather that a number is an answer to a question, and that it is worth asking from time to time what the question was. Kuznets knew what his figure was for, and he knew what it was not for. It is the second kind of knowledge that we have been careless enough to lose.",
+  "questions":[
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"クズネッツが自らの数字について心配していたのは、どのような点か。",
+    "choices":[
+     "国民所得だけから国の豊かさや幸福が判断されること",
+     "計算が複雑すぎて政府が理解できないこと",
+     "他国の経済学者に方法を盗まれること",
+     "数年分の所得を一つの表にまとめられないこと"
+    ],
+    "answer":"国民所得だけから国の豊かさや幸福が判断されること",
+    "explain":"第2段落 the welfare of a nation could hardly be judged from its income alone。表にまとめることには成功している(第1段落)。"
+   },
+   {
+    "type":"choice",
+    "skill":"内容理解",
+    "q":"第2段落の、川を汚す工場の例は何を示しているか。",
+    "choices":[
+     "社会にとって望ましくないことからも国民所得は増えるということ",
+     "環境対策には国民所得を減らす効果があるということ",
+     "工場の生産は国民所得に含まれないということ",
+     "川の清掃は無給の仕事として扱われるということ"
+    ],
+    "answer":"社会にとって望ましくないことからも国民所得は増えるということ",
+    "explain":"汚染する生産も、その後始末の支出も加算される(so does the money spent on cleaning)。数字が増えても豊かになったとは限らない、という例。"
+   },
+   {
+    "type":"choice",
+    "skill":"語句・文脈",
+    "q":"第4段落の \"there are ways of shortening the list that do not involve treating anyone\" が示唆していることに最も近いものはどれか。",
+    "choices":[
+     "患者を治療しなくても、見かけの数字だけは改善できる",
+     "待ち時間を減らすには、治療の方法を増やす必要がある",
+     "治療を受けない患者ほど、早く回復する",
+     "病院は待ち時間の一覧を公表するべきではない"
+    ],
+    "answer":"患者を治療しなくても、見かけの数字だけは改善できる",
+    "explain":"that の先行詞は ways。「誰も治療することなしに(待機者)名簿を短くする方法がある」=数字と実態がずれる例。"
+   },
+   {
+    "type":"choice",
+    "skill":"要旨",
+    "q":"数値による測定について、筆者の立場に最も近いものはどれか。",
+    "choices":[
+     "測定は必要だが、何のための数字かを問い直すべきだ",
+     "測定は人をゆがめるので、やめるべきだ",
+     "一つの数字に統一すれば、社会はよくなる",
+     "数字の正確さを高めれば、問題はすべて解決する"
+    ],
+    "answer":"測定は必要だが、何のための数字かを問い直すべきだ",
+    "explain":"最終段落 None of this is an argument against measuring. と what the question was。測定の否定ではない。"
+   },
+   {
+    "type":"free",
+    "skill":"和訳",
+    "q":"次の文を日本語に訳しなさい。\nPeople simply give their attention to what is counted, and the number improves while the thing it was supposed to represent does not.",
+    "answer":"人々は単に、数えられるものに注意を向けるだけであり、その結果、数字は改善しても、その数字が表すはずだったものは改善しないのである。",
+    "explain":"採点の目安(100点): what is counted「数えられるもの」20点/the thing (that) it was supposed to represent の関係詞の省略と it = the number 40点/while の対比 20点/does not の後に improve を補う 20点。"
+   },
+   {
+    "type":"free",
+    "skill":"内容説明",
+    "q":"本文の \"the second kind of knowledge\" とは何か。前後の内容を踏まえ、50字以内の日本語で説明しなさい。",
+    "answer":"ある数字が何を測るためのものではないか、つまり数字では判断できないことは何かについての知識。(46字)",
+    "explain":"採点の目安(100点): he knew what it was not for を指すことがわかる 60点/「数字の限界」「使ってはならない目的」という内容に言い換えている 40点。「何のための数字か」だけを答えたものは1つ目の知識なので0点。"
+   }
+  ]
+ },
+ {
+  "id":"hit-e7",
+  "level":"一橋",
+  "group":"英語 語法・整序(一橋大対策)",
+  "subject":"英語",
+  "title":"副詞・前置詞・整序",
+  "min":{
+   "study":10,
+   "test":10
+  },
+  "each":1,
+  "lesson":"一橋大では、文脈に合う副詞・前置詞の選択と、語句の並べ替えがよく出ます。副詞は前後の論理(逆接・言い換え・程度)で決め、整序は動詞とその目的語の形を先に組み立てます。",
+  "words":[
+   [
+    "regardless of",
+    "〜に関係なく"
+   ],
+   [
+    "at the expense of",
+    "〜を犠牲にして"
+   ],
+   [
+    "consistent with",
+    "〜と一致して"
+   ],
+   [
+    "take O for granted",
+    "Oを当然と思う"
+   ],
+   [
+    "It is not until ... that 〜",
+    "…して初めて〜する"
+   ],
+   [
+    "agree on",
+    "〜について意見が一致する"
+   ]
+  ],
+  "questions":[
+   {
+    "type":"choice",
+    "skill":"副詞",
+    "q":"The factory did not close at once; ( ), it reduced its output year by year.",
+    "choices":[
+     "rather",
+     "therefore",
+     "likewise",
+     "otherwise"
+    ],
+    "answer":"rather",
+    "explain":"前半の否定を受け「そうではなくむしろ」と言い直す rather。therefore は結果、likewise は同様、otherwise は「さもなければ」。\n工場はすぐに閉鎖したのではなく、年々生産を減らしていった。"
+   },
+   {
+    "type":"choice",
+    "skill":"副詞",
+    "q":"Early critics dismissed the theory, but it has ( ) been accepted by most scholars.",
+    "choices":[
+     "since",
+     "ago",
+     "ever",
+     "before"
+    ],
+    "answer":"since",
+    "explain":"has since been accepted「それ以来(その後)受け入れられている」。現在完了と一緒に使う副詞の since。\n初期の批評家はその説を退けたが、その後ほとんどの学者に受け入れられている。"
+   },
+   {
+    "type":"choice",
+    "skill":"副詞",
+    "q":"The two accounts differ so widely that they can ( ) both be true.",
+    "choices":[
+     "hardly",
+     "nearly",
+     "mostly",
+     "fairly"
+    ],
+    "answer":"hardly",
+    "explain":"so 〜 that の結果として「両方が正しいことはまずありえない」。hardly は準否定。\n二つの説明は大きく食い違っており、両方が正しいことはまずありえない。"
+   },
+   {
+    "type":"choice",
+    "skill":"前置詞",
+    "q":"The law applies to all citizens, regardless ( ) their income.",
+    "choices":[
+     "of",
+     "for",
+     "to",
+     "from"
+    ],
+    "answer":"of",
+    "explain":"regardless of「〜に関係なく」。\nその法律は、収入に関係なくすべての市民に適用される。"
+   },
+   {
+    "type":"choice",
+    "skill":"前置詞",
+    "q":"Large landowners grew richer ( ) the expense of small farmers.",
+    "choices":[
+     "at",
+     "on",
+     "in",
+     "with"
+    ],
+    "answer":"at",
+    "explain":"at the expense of「〜を犠牲にして」。\n大地主は、小規模農家を犠牲にして豊かになった。"
+   },
+   {
+    "type":"choice",
+    "skill":"前置詞",
+    "q":"Her argument is consistent ( ) what the documents tell us.",
+    "choices":[
+     "with",
+     "to",
+     "for",
+     "on"
+    ],
+    "answer":"with",
+    "explain":"be consistent with「〜と一致している」。\n彼女の主張は、史料が伝える内容と一致している。"
+   },
+   {
+    "type":"choice",
+    "skill":"整序",
+    "q":"日本語に合うように( )内を並べ替えるとき、3番目と6番目に来る語の組はどれか。\nその計画が成功するかどうかは、どれだけ多くの人が進んで協力するかにかかっている。\nWhether the plan will succeed depends on ( are / cooperate / to / how / people / willing / many ) .",
+    "choices":[
+     "people / to",
+     "how / to",
+     "willing / cooperate",
+     "how / are"
+    ],
+    "answer":"people / to",
+    "explain":"Whether the plan will succeed depends on how many people are willing to cooperate.\ndepends on の目的語が間接疑問 how many people 〜。間接疑問なので語順は平叙文。"
+   },
+   {
+    "type":"choice",
+    "skill":"整序",
+    "q":"日本語に合うように( )内を並べ替えるとき、3番目と6番目に来る語の組はどれか。\n彼が当然だと思っていた自由は、祖父母が闘って手に入れたものだった。\nThe freedom ( for / was / something / granted / he / had / taken ) his grandparents had fought for.",
+    "choices":[
+     "taken / was",
+     "was / granted",
+     "something / he",
+     "for / he"
+    ],
+    "answer":"taken / was",
+    "explain":"The freedom he had taken for granted was something his grandparents had fought for.\nThe freedom (which) he had taken for granted が主部、was が述語動詞。something の後も関係詞が省略されている。"
+   },
+   {
+    "type":"choice",
+    "skill":"整序",
+    "q":"日本語に合うように( )内を並べ替えるとき、3番目と6番目に来る語の組はどれか。\n手紙を読み終えて初めて、彼女は事の重大さに気づいた。\nIt was ( finished / she / until / the / letter / not / that ) she realized how serious the matter was.",
+    "choices":[
+     "she / letter",
+     "she / the",
+     "finished / the",
+     "letter / the"
+    ],
+    "answer":"she / letter",
+    "explain":"It was not until she finished the letter that she realized how serious the matter was.\nIt was not until 〜 that ...「〜して初めて…した」の強調構文。"
+   },
+   {
+    "type":"choice",
+    "skill":"整序",
+    "q":"日本語に合うように( )内を並べ替えるとき、3番目と6番目に来る語の組はどれか。\nその数字が意味しているのは何なのか、専門家でさえ意見が一致しない。\nEven experts cannot ( what / that / agree / it / is / the / mean / on / figures ) .",
+    "choices":[
+     "what / that",
+     "on / the",
+     "what / figures",
+     "the / it"
+    ],
+    "answer":"what / that",
+    "explain":"Even experts cannot agree on what it is that the figures mean.\nagree on の後に、強調構文を含む間接疑問 what it is that the figures mean が続く。"
+   }
+  ]
+ },
+ {
+  "group":"英語 自由英作文(一橋大対策)",
+  "subject":"英語",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":0,
+  "level":"一橋",
+  "lesson":"100〜140語で書きます。①立場を1文で示す ②理由を1つか2つに絞り、必ず具体例を付ける ③反対意見に一言触れる ④結論で言い換える。最初の3分で日本語の骨組みを作り、最後の3分で、主語と動詞の一致・時制・冠詞・語数を見直します。",
+  "id":"hit-w1",
+  "title":"観光客の制限",
+  "words":[
+   [
+    "resident",
+    "住民"
+   ],
+   [
+    "crowded",
+    "混雑した"
+   ],
+   [
+    "benefit",
+    "〜に利益をもたらす"
+   ],
+   [
+    "local economy",
+    "地域経済"
+   ]
+  ],
+  "questions":[
+   {
+    "type":"free",
+    "skill":"自由英作文",
+    "q":"Should popular cities limit the number of tourists they accept? Explain your opinion with reasons and examples.\n(100〜140語の英語で答え、最後に語数を書きなさい。)",
+    "answer":"I believe that popular cities should limit the number of tourists they accept. The main reason is that a city is first of all a place where people live. In Kyoto, for example, buses are sometimes so crowded that elderly residents cannot get on them to go to the hospital. When daily life becomes this difficult, residents move away, and the city loses the very culture that visitors came to see. Some people argue that limits would hurt the local economy. However, a city can sell a fixed number of tickets for its most crowded areas and still welcome visitors in quieter seasons. Fewer visitors who stay longer may even spend more. For these reasons, reasonable limits would benefit both residents and tourists.\n(123 words)",
+    "explain":"採点の目安(100点): 言語(文法・語彙・つづり)50点。大きな誤り1つにつき5点、小さな誤り2点を引く。内容(立場が明確で、理由に具体例がある)30点。構成(主張→理由→結論、つなぎ言葉)20点。100語未満または140語超は10点減。"
+   }
+  ]
+ },
+ {
+  "group":"英語 自由英作文(一橋大対策)",
+  "subject":"英語",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":0,
+  "level":"一橋",
+  "lesson":"100〜140語で書きます。①立場を1文で示す ②理由を1つか2つに絞り、必ず具体例を付ける ③反対意見に一言触れる ④結論で言い換える。最初の3分で日本語の骨組みを作り、最後の3分で、主語と動詞の一致・時制・冠詞・語数を見直します。",
+  "id":"hit-w2",
+  "title":"間違いから学んだこと",
+  "words":[
+   [
+    "be certain that",
+    "〜だと確信している"
+   ],
+   [
+    "ashamed",
+    "恥じて"
+   ],
+   [
+    "treat A as if",
+    "Aを〜であるかのように扱う"
+   ],
+   [
+    "confidence",
+    "自信"
+   ]
+  ],
+  "questions":[
+   {
+    "type":"free",
+    "skill":"自由英作文",
+    "q":"Describe a time when being wrong taught you something important. What did you learn, and why does it matter to you?\n(100〜140語の英語で答え、最後に語数を書きなさい。)",
+    "answer":"When I was in junior high school, I was certain that my friend Ken had lost interest in our science project because he had stopped answering my messages. I complained about him to our classmates and finished the work alone. A week later I learned that his mother had been ill and that he had been taking care of his little sister every evening. I felt deeply ashamed. I had treated a guess as if it were a fact. Since then, whenever someone's behavior annoys me, I try to ask a question before I make a judgment. This matters to me because most of the serious mistakes I have made were caused not by a lack of information but by too much confidence. Being wrong taught me to be more careful and, I hope, kinder.\n(135 words)",
+    "explain":"採点の目安(100点): 言語(文法・語彙・つづり)50点。大きな誤り1つにつき5点、小さな誤り2点を引く。内容(立場が明確で、理由に具体例がある)30点。構成(主張→理由→結論、つなぎ言葉)20点。100語未満または140語超は10点減。"
+   }
+  ]
+ },
+ {
+  "group":"英語 自由英作文(一橋大対策)",
+  "subject":"英語",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":0,
+  "level":"一橋",
+  "lesson":"100〜140語で書きます。①立場を1文で示す ②理由を1つか2つに絞り、必ず具体例を付ける ③反対意見に一言触れる ④結論で言い換える。最初の3分で日本語の骨組みを作り、最後の3分で、主語と動詞の一致・時制・冠詞・語数を見直します。",
+  "id":"hit-w3",
+  "title":"歴史は未来の役に立つか",
+  "words":[
+   [
+    "repeat itself",
+    "繰り返す"
+   ],
+   [
+    "financial crisis",
+    "金融危機"
+   ],
+   [
+    "tend to",
+    "〜する傾向がある"
+   ],
+   [
+    "take ... for granted",
+    "〜を当然と思う"
+   ]
+  ],
+  "questions":[
+   {
+    "type":"free",
+    "skill":"自由英作文",
+    "q":"\"History cannot tell us anything about the future.\" Do you agree or disagree? Give reasons and examples.\n(100〜140語の英語で答え、最後に語数を書きなさい。)",
+    "answer":"I disagree with this statement. It is true that history never repeats itself exactly, and no historian can tell us what will happen next year. However, history can show us how people tend to behave in certain situations. For example, records of past financial crises show that prices often rise quickly when many people believe that they can never fall. Knowing this does not tell us the date of the next crisis, but it helps us recognize the signs. History also reminds us that things we take for granted, such as the right to vote, were won through long struggles and could be lost. In short, history is not a map of the future, but it is a useful record of the mistakes we are likely to make again.\n(129 words)",
+    "explain":"採点の目安(100点): 言語(文法・語彙・つづり)50点。大きな誤り1つにつき5点、小さな誤り2点を引く。内容(立場が明確で、理由に具体例がある)30点。構成(主張→理由→結論、つなぎ言葉)20点。100語未満または140語超は10点減。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 標準(一橋大の土台)",
+  "subject":"数学",
+  "level":"標準",
+  "min":{
+   "study":10,
+   "test":20
+  },
+  "each":3,
+  "id":"hit-m1",
+  "title":"式と証明・方程式",
+  "lesson":"剰余の定理: P(x) を x−a で割った余りは P(a)。2次式で割った余りは ax+b とおきます。3次方程式の解と係数の関係は α+β+γ=−b/a、αβ+βγ+γα=c/a、αβγ=−d/a。相加平均と相乗平均の関係は「積が一定になる組」を作り、必ず等号成立を確かめます。",
+  "questions":[
+   {
+    "type":"input",
+    "skill":"式と証明・方程式",
+    "q":"x³+ax²+bx+6 が (x+1)(x−2) で割り切れるとき、a+b の値を求めよ。(半角の整数で)",
+    "answer":"-3",
+    "explain":"x=−1 と x=2 を代入して 0。a−b=−5、2a+b=−7 より a=−4、b=1。よって a+b=−3。"
+   },
+   {
+    "type":"choice",
+    "skill":"式と証明・方程式",
+    "q":"整式 P(x) を x−1 で割ると余りが 3、x+2 で割ると余りが −3 である。P(x) を (x−1)(x+2) で割った余りはどれか。",
+    "choices":[
+     "2x+1",
+     "2x−1",
+     "x+2",
+     "−2x+5"
+    ],
+    "answer":"2x+1",
+    "explain":"余りを ax+b とおくと a+b=3、−2a+b=−3。a=2、b=1 より 2x+1。"
+   },
+   {
+    "type":"input",
+    "skill":"式と証明・方程式",
+    "q":"1 の3乗根のうち虚数であるものの1つを ω とする。(1+ω−ω²)³ の値を求めよ。(半角の整数で)",
+    "answer":"-8",
+    "explain":"1+ω=−ω² なので 1+ω−ω²=−2ω²。3乗すると −8ω⁶=−8(ω³=1)。"
+   },
+   {
+    "type":"input",
+    "skill":"式と証明・方程式",
+    "q":"x>0 のとき、x+9/(x+2) の最小値を求めよ。(半角の整数で)",
+    "answer":"4",
+    "explain":"(x+2)+9/(x+2)−2 ≧ 2√9−2=4。等号は x+2=3、すなわち x=1 で成り立ち、x>0 を満たす。"
+   },
+   {
+    "type":"input",
+    "skill":"式と証明・方程式",
+    "q":"x³−2x²+3x−4=0 の3つの解を α、β、γ とするとき、α³+β³+γ³ の値を求めよ。(半角の整数で)",
+    "answer":"2",
+    "explain":"α+β+γ=2、αβ+βγ+γα=3 より α²+β²+γ²=4−6=−2。各解が α³=2α²−3α+4 を満たすので、和は 2·(−2)−3·2+4·3=2。"
+   },
+   {
+    "type":"input",
+    "skill":"式と証明・方程式",
+    "q":"a、b を実数とする。x³+ax²+bx+15=0 が 1+2i を解にもつとき、a−b の値を求めよ。(半角の整数で)",
+    "answer":"2",
+    "explain":"実数係数なので 1−2i も解。2解の積は 5、3解の積は −15 だから残りの解は −3。a=−(1+2i+1−2i−3)=1、b=5+(−3)·2=−1。a−b=2。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 標準(一橋大の土台)",
+  "subject":"数学",
+  "level":"標準",
+  "min":{
+   "study":10,
+   "test":20
+  },
+  "each":3,
+  "id":"hit-m2",
+  "title":"図形と方程式",
+  "lesson":"円と直線の位置関係は「中心と直線の距離 d と半径 r」の比較が基本。弦の長さは 2√(r²−d²)。軌跡は、動点を (X, Y) とおき、媒介変数を消去します。領域での最大・最小は、求める式を =k とおき、直線を動かして考えます。",
+  "questions":[
+   {
+    "type":"input",
+    "skill":"図形と方程式",
+    "q":"直線 y=2x+k が円 x²+y²=5 に接するとき、正の定数 k の値を求めよ。(半角の整数で)",
+    "answer":"5",
+    "explain":"中心 (0,0) と直線 2x−y+k=0 の距離 |k|/√5 が √5 に等しい。|k|=5。"
+   },
+   {
+    "type":"input",
+    "skill":"図形と方程式",
+    "q":"2点 A(0,0)、B(6,0) からの距離の比が AP:BP=2:1 である点 P の軌跡は円である。その半径を求めよ。(半角の整数で)",
+    "answer":"4",
+    "explain":"x²+y²=4{(x−6)²+y²} を整理して (x−8)²+y²=16。中心 (8,0)、半径 4。"
+   },
+   {
+    "type":"choice",
+    "skill":"図形と方程式",
+    "q":"円 x²+y²−4x−6y+4=0 が直線 3x+4y−8=0 から切り取る弦の長さはどれか。",
+    "choices":[
+     "2√5",
+     "√5",
+     "4",
+     "2√13"
+    ],
+    "answer":"2√5",
+    "explain":"(x−2)²+(y−3)²=9。中心 (2,3) と直線の距離は |6+12−8|/5=2。弦は 2√(9−4)=2√5。"
+   },
+   {
+    "type":"input",
+    "skill":"図形と方程式",
+    "q":"x≧0、y≧0、2x+y≦8、x+3y≦9 のとき、3x+2y の最大値を求めよ。(半角の整数で)",
+    "answer":"13",
+    "explain":"領域の頂点は (0,0)、(4,0)、(3,2)、(0,3)。3x+2y の値は順に 0、12、13、6。最大は (3,2) で 13。"
+   },
+   {
+    "type":"choice",
+    "skill":"図形と方程式",
+    "q":"t がすべての実数を動くとき、放物線 y=x²−2tx+2t²+t の頂点の軌跡の方程式はどれか。",
+    "choices":[
+     "y=x²+x",
+     "y=x²−x",
+     "y=2x²+x",
+     "y=−x²+x"
+    ],
+    "answer":"y=x²+x",
+    "explain":"y=(x−t)²+t²+t より頂点は (t, t²+t)。X=t、Y=t²+t から t を消去して Y=X²+X。"
+   },
+   {
+    "type":"choice",
+    "skill":"図形と方程式",
+    "q":"直線 (k+1)x+(k−2)y=3k は、k の値によらず定点を通る。その点はどれか。",
+    "choices":[
+     "(2, 1)",
+     "(1, 2)",
+     "(3, 0)",
+     "(−2, 5)"
+    ],
+    "answer":"(2, 1)",
+    "explain":"k について整理して k(x+y−3)+(x−2y)=0。x+y=3 かつ x=2y より (2, 1)。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 標準(一橋大の土台)",
+  "subject":"数学",
+  "level":"標準",
+  "min":{
+   "study":10,
+   "test":20
+  },
+  "each":3,
+  "id":"hit-m3",
+  "title":"三角関数",
+  "lesson":"sinθ+cosθ=t とおくと sinθcosθ=(t²−1)/2、t の範囲は −√2≦t≦√2。合成 a sinθ+b cosθ=√(a²+b²) sin(θ+α) では、θ+α の範囲を必ず確かめます。3倍角は cos3θ=4cos³θ−3cosθ、sin3θ=3sinθ−4sin³θ。",
+  "questions":[
+   {
+    "type":"input",
+    "skill":"三角関数",
+    "q":"sinθ+cosθ=1/2 のとき、sinθcosθ の値を求めよ。(半角で。分数は 3/2 のように)",
+    "answer":"-3/8",
+    "explain":"両辺を2乗して 1+2sinθcosθ=1/4。sinθcosθ=−3/8。"
+   },
+   {
+    "type":"input",
+    "skill":"三角関数",
+    "q":"0≦θ<2π のとき、2cos²θ+3sinθ−3=0 を満たす θ の個数を求めよ。(半角の整数で)",
+    "answer":"3",
+    "explain":"2sin²θ−3sinθ+1=0 より sinθ=1、1/2。θ=π/2、π/6、5π/6 の3個。"
+   },
+   {
+    "type":"input",
+    "skill":"三角関数",
+    "q":"0≦θ≦π/2 のとき、√3 sinθ+cosθ の最小値を求めよ。(半角の整数で)",
+    "answer":"1",
+    "explain":"2sin(θ+π/6)。θ+π/6 は π/6 から 2π/3 まで動くので、sin の最小は 1/2(θ=0)。最小値 1。"
+   },
+   {
+    "type":"input",
+    "skill":"三角関数",
+    "q":"0≦θ<2π のとき、y=sin2θ+2(sinθ+cosθ) の最小値を求めよ。(半角の整数で)",
+    "answer":"-2",
+    "explain":"t=sinθ+cosθ とおくと y=t²−1+2t=(t+1)²−2、−√2≦t≦√2。t=−1 はこの範囲にあるので最小値 −2。"
+   },
+   {
+    "type":"input",
+    "skill":"三角関数",
+    "q":"2直線 y=3x と y=x/2 のなす鋭角は何度か。(半角の整数で)",
+    "answer":"45",
+    "explain":"tan の加法定理より (3−1/2)/(1+3·1/2)=1。よって 45°。"
+   },
+   {
+    "type":"input",
+    "skill":"三角関数",
+    "q":"cosθ=1/3 のとき、cos3θ の値を求めよ。(半角で。分数は 3/2 のように)",
+    "answer":"-23/27",
+    "explain":"4·(1/27)−3·(1/3)=4/27−1=−23/27。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 標準(一橋大の土台)",
+  "subject":"数学",
+  "level":"標準",
+  "min":{
+   "study":10,
+   "test":20
+  },
+  "each":3,
+  "id":"hit-m4",
+  "title":"指数・対数関数",
+  "lesson":"2ˣ=t とおくときは t>0、log₂x=t とおくときは x>0 と t の範囲を先に確かめます。桁数は N の常用対数の整数部分+1。大小比較は、同じ指数にそろえて累乗するか、対数をとって比べます。",
+  "questions":[
+   {
+    "type":"input",
+    "skill":"指数・対数関数",
+    "q":"2ˣ+2⁻ˣ=3 のとき、8ˣ+8⁻ˣ の値を求めよ。(半角の整数で)",
+    "answer":"18",
+    "explain":"a³+b³=(a+b)³−3ab(a+b)、ab=1 より 27−9=18。"
+   },
+   {
+    "type":"input",
+    "skill":"指数・対数関数",
+    "q":"log₂(x−1)+log₂(x+1)=3 を解け。(半角の整数で)",
+    "answer":"3",
+    "explain":"真数条件は x>1。(x−1)(x+1)=8 より x=±3。条件から x=3。"
+   },
+   {
+    "type":"input",
+    "skill":"指数・対数関数",
+    "q":"4ˣ−6·2ˣ+8=0 のすべての解の和を求めよ。(半角の整数で)",
+    "answer":"3",
+    "explain":"2ˣ=t(t>0)とおくと t²−6t+8=0、t=2、4。x=1、2 で和は 3。"
+   },
+   {
+    "type":"input",
+    "skill":"指数・対数関数",
+    "q":"3の50乗は何桁の整数か。log₁₀3=0.4771 とする。(半角の整数で)",
+    "answer":"24",
+    "explain":"50×0.4771=23.855。10²³<3⁵⁰<10²⁴ なので 24桁。"
+   },
+   {
+    "type":"input",
+    "skill":"指数・対数関数",
+    "q":"1≦x≦16 のとき、(log₂x)²−4log₂x+5 の最大値を求めよ。(半角の整数で)",
+    "answer":"5",
+    "explain":"t=log₂x とおくと 0≦t≦4、(t−2)²+1。両端 t=0、4 で最大値 5。"
+   },
+   {
+    "type":"choice",
+    "skill":"指数・対数関数",
+    "q":"√2、3の3乗根、5の5乗根の大小関係として正しいものはどれか。",
+    "choices":[
+     "5の5乗根 < √2 < 3の3乗根",
+     "√2 < 3の3乗根 < 5の5乗根",
+     "5の5乗根 < 3の3乗根 < √2",
+     "√2 < 5の5乗根 < 3の3乗根"
+    ],
+    "answer":"5の5乗根 < √2 < 3の3乗根",
+    "explain":"6乗すると √2→8、3の3乗根→9 なので √2<3の3乗根。10乗すると √2→32、5の5乗根→25 なので 5の5乗根<√2。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 標準(一橋大の土台)",
+  "subject":"数学",
+  "level":"標準",
+  "min":{
+   "study":10,
+   "test":20
+  },
+  "each":3,
+  "id":"hit-m5",
+  "title":"微分法",
+  "lesson":"「曲線外の点から引いた接線」は、まず接点の x 座標を t とおいて接線を作り、点の座標を代入します。3次関数では、接線の本数=t の方程式の異なる実数解の個数。解の個数は「定数=f(x)」の形に分け、グラフと水平線の共有点で数えます。",
+  "questions":[
+   {
+    "type":"input",
+    "skill":"微分法",
+    "q":"点 (0, 16) から曲線 y=x³−3x に引いた接線の傾きを求めよ。(半角の整数で)",
+    "answer":"9",
+    "explain":"接点を (t, t³−3t) とすると、接線は y=(3t²−3)x−2t³。(0,16) を通るので −2t³=16、t=−2。傾きは 3·4−3=9。"
+   },
+   {
+    "type":"input",
+    "skill":"微分法",
+    "q":"x³−3x²−9x+k=0 が異なる3つの実数解をもつような整数 k の個数を求めよ。(半角の整数で)",
+    "answer":"31",
+    "explain":"f(x)=−x³+3x²+9x とおくと k=f(x)。極小値 f(−1)=−5、極大値 f(3)=27。−5<k<27 の整数は −4 から 26 までの 31個。"
+   },
+   {
+    "type":"input",
+    "skill":"微分法",
+    "q":"1辺 12 cm の正方形の紙の四隅から同じ大きさの正方形を切り取り、ふたのない箱を作る。容積の最大値は何 cm³ か。(半角の整数で)",
+    "answer":"128",
+    "explain":"切り取る長さを x(0<x<6)とすると V=x(12−2x)²。V′=12(x−2)(x−6) より x=2 で最大、V=2·64=128。"
+   },
+   {
+    "type":"input",
+    "skill":"微分法",
+    "q":"f(x)=x³+ax²+bx が x=1 と x=3 で極値をとるとき、f(x) の極大値を求めよ。(半角の整数で)",
+    "answer":"4",
+    "explain":"f′(x)=3x²+2ax+b=3(x−1)(x−3) より a=−6、b=9。x=1 の前後で正から負に変わるので極大値は f(1)=4。"
+   },
+   {
+    "type":"choice",
+    "skill":"微分法",
+    "q":"関数 f(x)=x³+ax²+3x がすべての実数の範囲で増加するような a の範囲はどれか。",
+    "choices":[
+     "−3≦a≦3",
+     "a≦−3、3≦a",
+     "−√3≦a≦√3",
+     "0≦a≦3"
+    ],
+    "answer":"−3≦a≦3",
+    "explain":"f′(x)=3x²+2ax+3≧0 が常に成り立つ条件は D/4=a²−9≦0。a=±3 でも f′=0 は1点だけなので増加関数。"
+   },
+   {
+    "type":"choice",
+    "skill":"微分法",
+    "q":"点 (1, a) から曲線 y=x³−x に異なる3本の接線が引けるような a の範囲はどれか。",
+    "choices":[
+     "−1<a<0",
+     "−1≦a≦0",
+     "0<a<1",
+     "a<−1、0<a"
+    ],
+    "answer":"−1<a<0",
+    "explain":"接点の x 座標を t とすると a=−2t³+3t²−1。右辺は t=0 で極小値 −1、t=1 で極大値 0。異なる3つの実数解をもつのは −1<a<0。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 標準(一橋大の土台)",
+  "subject":"数学",
+  "level":"標準",
+  "min":{
+   "study":10,
+   "test":20
+  },
+  "each":3,
+  "id":"hit-m6",
+  "title":"積分法",
+  "lesson":"定積分を含む関数は ∫=c(定数)とおきます。絶対値は符号が変わる点で区間を分けます。放物線と直線で囲む面積は |a|(β−α)³/6、放物線と2本の接線で囲む面積は |a|(β−α)³/12。答案では、公式を使う前に積分の式を書きます。",
+  "questions":[
+   {
+    "type":"input",
+    "skill":"積分法",
+    "q":"∫₀² |x²−1| dx の値を求めよ。(半角で。分数は 3/2 のように)",
+    "answer":"2",
+    "explain":"∫₀¹(1−x²)dx=2/3、∫₁²(x²−1)dx=4/3。和は 2。"
+   },
+   {
+    "type":"input",
+    "skill":"積分法",
+    "q":"放物線 y=x² と直線 y=x+2 で囲まれた部分の面積を求めよ。(半角で。分数は 3/2 のように)",
+    "answer":"9/2",
+    "explain":"交点は x=−1、2。面積は (2−(−1))³/6=27/6=9/2。"
+   },
+   {
+    "type":"input",
+    "skill":"積分法",
+    "q":"f(x)=3x²−x∫₀² f(t)dt を満たす関数 f(x) について、f(1) の値を求めよ。(半角で。分数は 3/2 のように)",
+    "answer":"1/3",
+    "explain":"c=∫₀² f(t)dt とおくと f(x)=3x²−cx。c=8−2c より c=8/3。f(1)=3−8/3=1/3。"
+   },
+   {
+    "type":"input",
+    "skill":"積分法",
+    "q":"∫ₐˣ f(t)dt=x²−3x−4 を満たす正の定数 a の値を求めよ。(半角の整数で)",
+    "answer":"4",
+    "explain":"x=a を代入すると左辺は 0。a²−3a−4=(a−4)(a+1)=0 と a>0 より a=4。"
+   },
+   {
+    "type":"input",
+    "skill":"積分法",
+    "q":"放物線 y=x² と、x=−1、x=3 における2本の接線で囲まれた部分の面積を求めよ。(半角で。分数は 3/2 のように)",
+    "answer":"16/3",
+    "explain":"接線は y=−2x−1 と y=6x−9、交点の x 座標は 1。∫₋₁¹(x+1)²dx+∫₁³(x−3)²dx=8/3+8/3=16/3。"
+   },
+   {
+    "type":"input",
+    "skill":"積分法",
+    "q":"点 (1, 2) を通る直線と放物線 y=x² で囲まれた部分の面積の最小値を求めよ。(半角で。分数は 3/2 のように)",
+    "answer":"4/3",
+    "explain":"直線を y=m(x−1)+2 とすると x²−mx+m−2=0。2解の差は √(m²−4m+8)=√((m−2)²+4) で最小値 2。面積の最小値は 2³/6=4/3。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 記述(一橋大レベル)",
+  "subject":"数学",
+  "level":"一橋",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":0,
+  "lesson":"ノートに途中式まで書いて解き、答案欄には「方針・要所の式・答え」を書いてください。5分考えて方針が立たないときは、文字を減らす、グラフをかく、具体的な値で試す、の順に手を動かします。",
+  "id":"hit-h1",
+  "title":"接線の本数と領域",
+  "questions":[
+   {
+    "type":"free",
+    "skill":"記述：接線の本数と領域",
+    "q":"座標平面上の点 P(a, b) から曲線 y=x³−3x に異なる3本の接線が引けるとする。a、b の満たす条件を求め、点 P の存在する範囲を説明せよ。",
+    "answer":"接点の x 座標を t とすると、接線は y=(3t²−3)x−2t³。\nP(a, b) を通る条件は b=(3t²−3)a−2t³、すなわち\ng(t)=2t³−3at²+3a+b=0 …①\n3次関数のグラフでは、接点が異なれば接線も異なるから、①が異なる3つの実数解をもつことが条件。\ng′(t)=6t(t−a) なので、a≠0 かつ g(0)·g(a)<0 であればよい。\ng(0)=3a+b、g(a)=−a³+3a+b より\n(b+3a)(b−a³+3a)<0\n(a=0 のときは左辺が b²≧0 となり満たさないので、a≠0 はこの条件に含まれる)\n答: (b+3a)(b−a³+3a)<0\n点 P の範囲は、直線 y=−3x(原点での接線)と曲線 y=x³−3x にはさまれた部分。すなわち\nx>0 では −3x<y<x³−3x、x<0 では x³−3x<y<−3x。境界は含まない。",
+    "explain":"採点の目安(100点): 接線の式と①を導く 30点/「接線の本数=異なる実数解の個数」と述べる 15点/極値の積が負という条件 25点/答えの不等式 20点/範囲の説明(境界を含まない)10点。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 記述(一橋大レベル)",
+  "subject":"数学",
+  "level":"一橋",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":0,
+  "lesson":"ノートに途中式まで書いて解き、答案欄には「方針・要所の式・答え」を書いてください。5分考えて方針が立たないときは、文字を減らす、グラフをかく、具体的な値で試す、の順に手を動かします。",
+  "id":"hit-h2",
+  "title":"絶対値を含む積分と解の個数",
+  "questions":[
+   {
+    "type":"free",
+    "skill":"記述：絶対値を含む積分と解の個数",
+    "q":"a≧0 に対して S(a)=∫₀¹ |x²−a²| dx とおく。\n(1) S(a) を a の式で表せ。\n(2) k を定数とする。a についての方程式 S(a)=k が a≧0 の範囲に異なる2つの解をもつような k の範囲を求めよ。",
+    "answer":"(1) 0≦a≦1 のとき\nS(a)=∫₀ᵃ(a²−x²)dx+∫ₐ¹(x²−a²)dx=2a³/3+(1/3−a²+2a³/3)=4a³/3−a²+1/3\na≧1 のとき\nS(a)=∫₀¹(a²−x²)dx=a²−1/3\n(2) 0<a<1 で S′(a)=4a²−2a=2a(2a−1)。S(a) は 0≦a≦1/2 で減少し、1/2≦a≦1 で増加する。a≧1 でも増加する。\nS(0)=1/3、S(1/2)=1/6−1/4+1/3=1/4、a→∞ で S(a) は限りなく大きくなる。\ny=S(a) のグラフと直線 y=k が異なる2点を共有する条件から\n答: 1/4<k≦1/3",
+    "explain":"採点の目安(100点): a と 1 の大小で場合分け 20点/(1) の2式 各15点/増減を正しく調べる 20点/最小値 1/4 と S(0)=1/3 15点/答えの範囲で等号(1/3 は含み、1/4 は含まない)まで正しい 15点。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 記述(一橋大レベル)",
+  "subject":"数学",
+  "level":"一橋",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":0,
+  "lesson":"ノートに途中式まで書いて解き、答案欄には「方針・要所の式・答え」を書いてください。5分考えて方針が立たないときは、文字を減らす、グラフをかく、具体的な値で試す、の順に手を動かします。",
+  "id":"hit-h3",
+  "title":"直線の通過領域",
+  "questions":[
+   {
+    "type":"free",
+    "skill":"記述：直線の通過領域",
+    "q":"t が 0≦t≦1 の範囲を動くとき、直線 y=2tx−t²+1 が通過する領域を求めよ。",
+    "answer":"点 (x, y) を通る条件は、g(t)=t²−2xt+y−1=0 が 0≦t≦1 に少なくとも1つの解をもつこと。\ng(0)=y−1、g(1)=y−2x、軸は t=x、判別式は D/4=x²−y+1。\n(ア) g(0)g(1)≦0、すなわち (y−1)(y−2x)≦0 のとき、0≦t≦1 に解をもつ。\n(イ) g(0)>0 かつ g(1)>0 のときは、0<x<1 かつ D≧0 が必要十分。\nすなわち 0<x<1、y>1、y>2x、y≦x²+1。\n以上を x の値で分けてまとめると、答:\nx≦0 のとき 2x≦y≦1\n0≦x≦1 のとき min(1, 2x)≦y≦x²+1\nx≧1 のとき 1≦y≦2x\n(境界を含む。min(1, 2x) は 1 と 2x の大きくないほう)\ny=x²+1 は、これらの直線すべてが接する放物線である。",
+    "explain":"採点の目安(100点): 「t の方程式が 0≦t≦1 に解をもつ」と言い換える 30点/(ア) 端点の符号で分ける 20点/(イ) 軸・判別式・端点の3条件 25点/答えの領域 25点。別解として、x を固定して y を t の2次関数とみて値域を求めてもよい(こちらのほうが速い)。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 記述(一橋大レベル)",
+  "subject":"数学",
+  "level":"一橋",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":0,
+  "lesson":"ノートに途中式まで書いて解き、答案欄には「方針・要所の式・答え」を書いてください。5分考えて方針が立たないときは、文字を減らす、グラフをかく、具体的な値で試す、の順に手を動かします。",
+  "id":"hit-h4",
+  "title":"円に内接する三角形と最大値",
+  "questions":[
+   {
+    "type":"free",
+    "skill":"記述：円に内接する三角形と最大値",
+    "q":"半径 1 の円に内接する三角形 ABC が BC=√3 を満たしながら動く。AB+2AC の最大値を求めよ。",
+    "answer":"正弦定理より sinA=√3/2 なので、A=60° または A=120°。また AB=2sinC、AC=2sinB。\n(ア) A=60° のとき C=120°−B、0°<B<120°。\nAB+2AC=2sin(120°−B)+4sinB=√3cosB+5sinB=2√7 sin(B+α)\nただし cosα=5/(2√7)、sinα=√3/(2√7)、0°<α<30°。\nB=90°−α は 60° と 90° の間にあり、0°<B<120° を満たすので、最大値は 2√7。\n(イ) A=120° のとき C=60°−B、0°<B<60°。\nAB+2AC=2sin(60°−B)+4sinB=√3cosB+3sinB=2√3 sin(B+30°)<2√3\n(ア)(イ) より、2√3<2√7 だから\n答: 最大値 2√7",
+    "explain":"採点の目安(100点): A が 60° と 120° の2通りあると気づく 25点/正弦定理で1つの角の式にする 25点/合成 20点/最大値をとる角が範囲内にあることの確認 15点/答え 15点。A=60° だけで答えを出した答案は 75点まで。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 記述(一橋大レベル)",
+  "subject":"数学",
+  "level":"一橋",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":0,
+  "lesson":"ノートに途中式まで書いて解き、答案欄には「方針・要所の式・答え」を書いてください。5分考えて方針が立たないときは、文字を減らす、グラフをかく、具体的な値で試す、の順に手を動かします。",
+  "id":"hit-h5",
+  "title":"対数と整数",
+  "questions":[
+   {
+    "type":"free",
+    "skill":"記述：対数と整数",
+    "q":"log₂(3ᵐ−1) が整数となるような正の整数 m をすべて求めよ。",
+    "answer":"log₂(3ᵐ−1)=n とおくと 3ᵐ−1=2ⁿ。m≧1 より 3ᵐ−1≧2 なので n≧1。\n(ア) n=1 のとき 3ᵐ=3 より m=1。\n(イ) n≧2 のとき 2ⁿ は 4 の倍数だから、3ᵐ を 4 で割った余りは 1。\n3ᵐ を 4 で割った余りは、m が奇数なら 3、偶数なら 1 なので、m は偶数。m=2k(k は正の整数)とおくと\n(3ᵏ−1)(3ᵏ+1)=2ⁿ\nよって 3ᵏ−1 と 3ᵏ+1 はどちらも 2 の累乗(1 を含む)で、差は 2。\n差が 2 である 2 の累乗の組は 2 と 4 だけなので 3ᵏ−1=2、k=1、m=2。\nこのとき 3²−1=8=2³ で、確かに整数になる。\n答: m=1、2",
+    "explain":"採点の目安(100点): 3ᵐ−1=2ⁿ に直す 15点/4で割った余りで m が偶数とわかる 35点/因数分解して差が 2 の2の累乗に絞る 35点/答えと確認 15点。m=1、2 を見つけただけの答案は 15点。"
+   }
+  ]
+ },
+ {
+  "group":"数学Ⅱ 記述(一橋大レベル)",
+  "subject":"数学",
+  "level":"一橋",
+  "min":{
+   "study":5,
+   "test":25
+  },
+  "each":0,
+  "lesson":"ノートに途中式まで書いて解き、答案欄には「方針・要所の式・答え」を書いてください。5分考えて方針が立たないときは、文字を減らす、グラフをかく、具体的な値で試す、の順に手を動かします。",
+  "id":"hit-h6",
+  "title":"条件つきの最小値",
+  "questions":[
+   {
+    "type":"free",
+    "skill":"記述：条件つきの最小値",
+    "q":"正の実数 x、y が xy=x+4y+5 を満たすとする。\n(1) x+y の最小値を求めよ。\n(2) x、y がともに正の整数であるような組 (x, y) をすべて求めよ。",
+    "answer":"条件式を変形して (x−4)(y−1)=9 …①\nx>0、y>0 より x−4>−4、y−1>−1。もし両方が負なら、積は 4 より小さくなり①に反する。よって x−4>0、y−1>0。\n(1) 相加平均と相乗平均の関係より\nx+y=(x−4)+(y−1)+5≧2√9+5=11\n等号は x−4=y−1=3、すなわち x=7、y=4 のとき成り立つ。\n答: 最小値 11\n(2) x−4、y−1 は正の整数で、積が 9 だから\n(x−4, y−1)=(1, 9)、(3, 3)、(9, 1)\n答: (x, y)=(5, 10)、(7, 4)、(13, 2)",
+    "explain":"採点の目安(100点): ①の変形 25点/x−4 と y−1 がともに正であることの説明 25点/(1) 最小値 15点と等号成立の確認 10点/(2) 3組すべて 25点(1組もれるごとに10点減)。"
+   }
+  ]
+ }
+]
