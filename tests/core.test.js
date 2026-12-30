@@ -1,8 +1,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { step, buildCards, dueItems, cumulativeItems, dayOf, addDays } from '../js/srs.js';
 import { createSession, current, next, tick, remaining, totalMinutes, dueSchedule } from '../js/session.js';
-import * as Q from '../js/quiz.js'; import { weak, advice, streak, summaryMarkdown, scored } from '../js/stats.js';
-import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, KINDS } from '../js/ai.js'; import { gradeFree } from '../js/gemini.js';
+import * as Q from '../js/quiz.js'; import { weak, advice, streak, summaryMarkdown } from '../js/stats.js';
+import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, gradeFree, KINDS } from '../js/ai.js';
 
 const A = (item, d, ok, mode = 'test', skill = 'x') => ({ id: item + d + mode + Math.random(), t: Date.parse(d + 'T12:00:00Z'), k: 'answer', item, d, ok, mode, skill, subject: '英語' });
 const min = { study: 20, test: 5, reflect: 3, rest: 2, review: 5 };
@@ -94,7 +94,7 @@ test('AIの不正な問題を除き、エラーと費用を扱う', async () => 
   const res = await makeSet('k', { kind: 'grammar', weak: [] }, f({ stop_reason: 'end_turn', usage: { input_tokens: 1e6, output_tokens: 1e6 }, content: [{ type: 'thinking' }, { type: 'text', text: JSON.stringify({ title: 't', passage: '', questions: [ok] }) }] }));
   assert.equal(res.cost, 0.6); assert.equal(sent.model, 'claude-haiku-5-5'); assert.ok(!('temperature' in sent));
   await assert.rejects(makeSet('k', { kind: 'math', weak: [] }, f({ stop_reason: 'refusal', content: [] })), /控え/);
-  await assert.rejects(makeSet('k', { kind: 'math', weak: [] }, f({}, 401)), /APIキー/);
+  await assert.rejects(gradeFree('k', { q: 'q', text: 't' }, f({}, 401)), /APIキー/);
 });
 test('内蔵の応用問題は形式が正しく、正解がただ1つ', () => {
   const sets = JSON.parse(fs.readFileSync(new URL('../content/sets.json', import.meta.url))), seen = new Set();
@@ -120,23 +120,4 @@ test('教材ごとの時間が、進行と合計時間に反映される', () =>
   const s = createSession({ id: 'p', now: 0, turns: [{ m: 'x', plan: { study: 10, test: 20 } }, { m: 'y' }], min, review: [] });
   assert.deepEqual(s.steps.map(x => x.ms / 6e4), [10, 20, 3, 2, 20, 5, 3]);
   assert.equal(totalMinutes(2, min, [{ study: 10, test: 20 }, undefined]), 63);
-});
-test('Geminiの採点: 送る形、費用、失敗の扱い', async () => {
-  let req; const f = (body, status = 200) => async (u, o) => { req = { u, h: o.headers, b: JSON.parse(o.body) }; return new Response(JSON.stringify(body), { status }); };
-  const ok = (d, finishReason = 'STOP') => ({ candidates: [{ finishReason, content: { parts: [{ text: '考え中', thought: true }, { text: JSON.stringify(d) }] } }], usageMetadata: { promptTokenCount: 1e6, candidatesTokenCount: 5e5, thoughtsTokenCount: 5e5 } });
-  const e = { q: 'q', text: '答案', answer: 'a', who: '1' }, d = { score: 120, good: 'g', fix: 'f', revised: 'r' };
-  assert.deepEqual(await gradeFree('KEY', e, f(ok(d))), { ...d, score: 100, cost: 9 });
-  assert.ok(!req.u.includes('KEY') && req.h['x-goog-api-key'] === 'KEY'); assert.equal(req.b.generationConfig.responseFormat.text.mimeType, 'APPLICATION_JSON'); assert.match(req.b.contents[0].parts[0].text, /答案/);
-  await assert.rejects(gradeFree('k', e, f(ok(d, 'MAX_TOKENS'))), x => /途中/.test(x.message) && x.cost === 9);
-  await assert.rejects(gradeFree('k', e, f({ promptFeedback: { blockReason: 'SAFETY' } })), /控え/);
-  await assert.rejects(gradeFree('k', e, f(ok({ good: 'g' }))), /読み取れません/);
-  await assert.rejects(gradeFree('k', e, f({ error: { details: [{ reason: 'API_KEY_INVALID' }] } }, 400)), /キーが正しくありません/);
-});
-test('学習アプリはGeminiを読み込まず、接続先にも含まない', () => {
-  for (const p of ['index.html', 'js/ai.js']) assert.doesNotMatch(fs.readFileSync(p, 'utf8'), /generativelanguage|gemini-|x-goog/);
-  assert.doesNotMatch(fs.readFileSync('js/app.js', 'utf8'), /gemini\.js|grade\.html/);
-});
-test('同じ答案に採点が重なったら、最後の採点だけを数える', () => {
-  const g = (t, score, ref = 'a') => ({ k: 'grade', ref, t, score, skill: 's', d: '2027-01-01' });
-  assert.deepEqual(scored([g(1, 100), g(2, 40), g(3, 80, 'b')]).map(x => x.ok), [false, true]);
 });
