@@ -67,7 +67,7 @@ function start(turns, review = true) {
   sess = S.createSession({ id: uid(), now: Date.now(), turns: structuredClone(turns).map(t => ({ ...t, plan: t.plan ?? planOf(t.m) })), min: { ...cfg.min, review: cfg.min.review + r.extra }, review: r.ids });
   sess.cum = r.cum.length > 0; count = null; enter(); keepAwake();
 }
-function questions(ids) { const pool = items(), by = new Map(pool.map(x => [x.id, x])), cards = buildCards(mine()); return ids.map(id => by.get(id)).filter(Boolean).map(x => Q.makeQuestion(x, pool, { stage: cards.get(x.id)?.stage ?? 0, audio: canSpeak })); }
+function questions(ids, quick) { const pool = items(), by = new Map(pool.map(x => [x.id, x])), cards = buildCards(mine()); return ids.map(id => by.get(id)).filter(Boolean).map(x => Q.makeQuestion(x, pool, { stage: cards.get(x.id)?.stage ?? 0, audio: canSpeak, quick })); }
 // このターンで学ぶ項目を決める
 function fill(turn) {
   turn.r = resolve(turn.m); const cards = buildCards(mine()); let own = isPhoto(turn.m) ? [recallPhoto(turn)] : isAi(turn.m) ? [Q.recallItem(turn, kindOf(turn.m).subject)] : items().filter(x => x.unit === turn.r);
@@ -80,7 +80,7 @@ function enter() {
   if (c.p === 'study') fill(turn);
   if (S.isQuiz(sess)) {
     const ids = c.p === 'review' ? sess.review : turn.ids, isSet = c.p === 'test' && (inner(turn.m) || (turn.plan?.kind && turn.plan.kind !== 'vocab') || items().find(x => x.id === ids[0])?.passage); // 長文と内蔵の応用問題は並び順のまま出す
-    sess.quiz = { qs: questions(isSet ? ids : Q.shuffle(ids)), i: 0, ok: 0, n: 0 };
+    sess.quiz = { qs: questions(isSet ? ids : Q.shuffle(ids), c.p === 'test' && turn.plan?.quick), i: 0, ok: 0, n: 0 };
     if (!sess.quiz.qs.length) return finishQuiz();
   }
   if (c.p === 'reflect') sess.retry = null;
@@ -212,7 +212,7 @@ function freeCard(id) {
 }
 const wordList = own => `<button data-act="hide">${hideJa ? '意味を全部見せる' : '意味を隠す'}</button><div class="${hideJa ? 'hide' : ''}">${own.map(w => `<div class="word"><div><b class="en">${esc(w.word)}</b><br><span class="ja" data-act="peek">${esc(w.ja)}</span>${w.ex ? `<br><span class="en">${esc(w.ex)}</span><br><span class="ja sub" data-act="peek">${esc(w.exja)}</span>` : ''}</div>${say(w.word)}</div>`).join('')}</div>`;
 const shotPicker = () => `<label class="pick">写真を撮る・選ぶ(${shots.length}/6枚)<input type="file" id="shots" accept="image/*" multiple></label>${shots.length ? `<div class="shots">${shots.map((s, i) => `<div><img src="${s}" alt="${i + 1}枚目の写真"><button data-act="delshot" data-v="${i}" aria-label="${i + 1}枚目を外す">外す</button></div>`).join('')}</div>` : ''}`;
-const goalBox = p => `<div class="figs"><div><b>${p.goal}<small>${PHOTO[p.kind].unit}</small></b>憶える目安</div><div><b>${p.floor}<small>${PHOTO[p.kind].unit}</small></b>最低ライン</div></div>`;
+const goalBox = p => `<div class="figs"><div><b>${p.goal}<small>${PHOTO[p.kind].unit}</small></b>${PHOTO[p.kind].fixed ? '憶える目標' : `憶える目安</div><div><b>${p.floor}<small>${PHOTO[p.kind].unit}</small></b>最低ライン`}</div></div>`;
 const splitList = p => `<div>${split(p.kind, p.study).map(([t, m]) => `<div class="turn row"><span>${t}</span><b class="fix">${m}分</b></div>`).join('')}</div>`;
 function photoStudy(t, own) {
   const k = PHOTO[t.plan.kind], words = own.filter(x => x.type === 'vocab'), n = own.length - words.length, wait = isPhoto(t.m);
@@ -227,11 +227,11 @@ function photoView() {
   <label>教材の種類<select id="pkind">${Object.entries(PHOTO).map(([v, x]) => `<option value="${v}" ${v === photoKind ? 'selected' : ''}>${x.label}</option>`).join('')}</select></label>
   ${shotPicker()}
   <div class="row"><label>暗記(分)<input type="number" inputmode="numeric" data-ptime="study" min="3" max="60" value="${p.study}"></label><label>テスト(分)<input type="number" inputmode="numeric" data-ptime="test" min="2" max="40" value="${p.test}"></label></div>
-  ${goalBox(p)}<p class="sub">${p.words ? `語句を憶える時間1分につき1${k.unit}で計算し、テスト時間に収まる量にしています。` : 'テスト時間に収まる量にしています。'}同じ種類を3回終えると、正答率に合わせて増減します。</p>
+  ${goalBox(p)}<p class="sub">${k.fixed ? `20分で50語の割合です。テストは意味の4択で全部出し、時間内に答えられなかった語は翌日の復習に回ります。1枚で${p.goal}語に足りないときは、続きのページも撮ってください。` : `${p.words ? `語句を憶える時間1分につき1${k.unit}で計算し、テスト時間に収まる量にしています。` : 'テスト時間に収まる量にしています。'}同じ種類を3回終えると、正答率に合わせて増減します。`}</p>
   <button class="go" data-act="pstart" ${shots.length ? '' : 'disabled'}>${p.study}分の暗記を始める</button>
   ${cfg.key ? '' : '<p>使うには「設定」でClaudeのAPIキーを登録してください。</p>'}
   <h2>${p.study}分の使い方</h2>${splitList(p)}
-  <details><summary>目安の根拠</summary><p>単語を意識して憶える実験では、1時間に平均34組、別の実験では33〜166組と報告されています(<a href="https://files.eric.ed.gov/fulltext/ED412758.pdf" target="_blank" rel="noopener noreferrer">Ito・Bauman の引用</a>)。約35語という<a href="https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/paul-nations-publications/publications/documents/2007-four-strands.pdf" target="_blank" rel="noopener noreferrer">Nationのまとめ</a>を最低ラインに使い、「1分に1語」はこの幅の中でこのアプリが決めた目標です。</p></details>
+  <details><summary>目安の根拠</summary><p>単語を意識して憶える実験では、1時間に平均34組、別の実験では33〜166組と報告されています(<a href="https://files.eric.ed.gov/fulltext/ED412758.pdf" target="_blank" rel="noopener noreferrer">Ito・Bauman の引用</a>)。約35語という<a href="https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/paul-nations-publications/publications/documents/2007-four-strands.pdf" target="_blank" rel="noopener noreferrer">Nationのまとめ</a>から最低ラインを計算しています。単語帳の「20分で50語」は1時間150語にあたり、この幅の上限に近い高めの目標です。ほかの教材の語句は「1分に1語」で計算します。</p></details>
   ${old.length ? `<h2>前に撮った教材</h2>${old.map(s => { const w = s.photo === 'vocab' ? s.words : null, d = w?.filter(x => cards.has(`w:${s.id}:${x.word}`)).length; return `<div class="turn"><b>${esc(s.title)}</b><br><span class="sub">${PHOTO[s.photo].label}　${w ? `${w.length}語のうち${d}語をテスト済み` : `${sizeOf(s)}問`}</span><p class="row"><button data-act="solve" data-v="${esc(s.id)}">${w && d < w.length ? '続きを憶える' : 'もう一度憶える'}</button><button data-act="plan" data-v="${esc(s.id)}">今日のターンに足す</button></p></div>`; }).join('')}` : ''}
   <p class="sub">写真はテストを作るためにClaudeへ送り、アプリにもGitHubにも残しません。読み取った語句と問題だけを、自分の学習記録に保存します。教材だけが写るように撮ってください。AIの読み取りや問題には誤りがありうるため、おかしいと思ったら教材で確かめてください。</p>`;
 }

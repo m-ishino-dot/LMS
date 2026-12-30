@@ -130,9 +130,11 @@ test('設定のひかえは元に戻り、壊れたものや不正な値は入�
 
 test('写真の教材: 種類ごとの時間、憶える量、使い方の内訳', () => {
   const g = (k, m, r) => { const p = plan(k, m, r); return [p.study, p.test, p.words, p.questions]; };
-  assert.deepEqual(g('vocab'), [20, 5, 20, 0]); assert.deepEqual(g('grammar'), [20, 7, 5, 8]); assert.deepEqual(g('reading'), [20, 10, 10, 5]); assert.deepEqual(g('terms'), [20, 5, 0, 15]);
-  assert.equal(plan('vocab').floor, 12); assert.equal(plan('vocab', { study: 40, test: 5 }).words, 25); // テストで答えきれる量まで
-  assert.equal(plan('vocab', {}, [1, 1]).words, 20); assert.equal(plan('vocab', {}, [0, 0.9, 0.9, 1]).words, 25); assert.equal(plan('vocab', {}, [0.5, 0.5, 0.5]).words, 15);
+  assert.deepEqual(g('vocab'), [20, 5, 50, 0]); assert.deepEqual(g('grammar'), [20, 7, 5, 8]); assert.deepEqual(g('reading'), [20, 10, 10, 5]); assert.deepEqual(g('terms'), [20, 5, 0, 15]);
+  assert.equal(plan('vocab', { study: 10 }).words, 25); assert.equal(plan('vocab', { study: 40, test: 5 }).words, 50); // テストで答えきれる量まで
+  assert.equal(plan('vocab', {}, [0.5, 0.5, 0.5]).words, 50); // 単語帳の目標は自動で変えない
+  assert.equal(plan('reading', {}, [1, 1]).words, 10); assert.equal(plan('reading', {}, [0, 0.9, 0.9, 1]).words, 13); assert.equal(plan('reading', {}, [0.5, 0.5, 0.5]).words, 8);
+  for (const v of vocab) assert.equal(Q.makeQuestion(v, vocab, { stage: 5, quick: true }).skill, '単語：意味');
   for (const k in PHOTO) for (const study of [3, 7, 20, 60]) for (const test of [2, 5, 40]) { const p = plan(k, { study, test }); assert.ok(p.goal >= 1 && p.floor <= p.goal, k); assert.equal(split(k, study).reduce((a, x) => a + x[1], 0), study); }
 });
 test('写真から作るテスト: 画像の送り方と、使えない項目の除外', async () => {

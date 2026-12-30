@@ -44,7 +44,7 @@ function distractors(item, pool, rnd) {
 }
 const FORMS = { ej: '単語：意味', je: '単語：英語で思い出す', listen: '単語：聞き取り', spell: '単語：つづり' };
 
-export function makeQuestion(item, pool, { rnd = Math.random, stage = 0, audio = true } = {}) {
+export function makeQuestion(item, pool, { rnd = Math.random, stage = 0, audio = true, quick = false } = {}) {
   if (item.type !== 'vocab') {
     const q = { item: item.id, kind: item.type, subject: item.subject, skill: item.skill || item.subject, q: item.q, passage: item.passage, passageMode: item.passageMode, answer: item.answer, explain: item.explain || '', ...(item.book && { book: true }) };
     if (item.type === 'choice') q.choices = shuffle(item.choices, rnd);
@@ -52,7 +52,7 @@ export function makeQuestion(item, pool, { rnd = Math.random, stage = 0, audio =
   }
   const r = rnd();
   const d = distractors(item, pool, rnd);
-  let form = stage >= 2 && r < 0.4 ? 'spell' : r < 0.55 || !audio ? 'ej' : r < 0.8 ? 'je' : 'listen';
+  let form = quick ? 'ej' : stage >= 2 && r < 0.4 ? 'spell' : r < 0.55 || !audio ? 'ej' : r < 0.8 ? 'je' : 'listen';
   if (d.length < 3) form = 'spell';
   const base = { item: item.id, kind: 'choice', subject: '英語', skill: FORMS[form], explain: item.ex ? `${item.ex}\n${item.exja}` : '', speak: item.word, show: `${item.word}　${item.ja}` };
   if (form === 'spell') return { ...base, kind: 'input', q: `「${item.ja}」を英語で書く(${item.word[0]} で始まる)`, answer: item.word };
