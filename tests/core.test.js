@@ -1,8 +1,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { step, buildCards, dueItems, cumulativeItems, dayOf, addDays } from '../js/srs.js';
+import { step, buildCards, dueItems, cumulativeItems, planReview, reviewMinutes, dayOf, addDays } from '../js/srs.js';
 import { createSession, current, next, tick, remaining, totalMinutes, dueSchedule } from '../js/session.js';
-import * as Q from '../js/quiz.js'; import { weak, advice, streak, summaryMarkdown } from '../js/stats.js';
-import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, gradeFree, KINDS } from '../js/ai.js'; import { pack, unpack } from '../js/settings.js';
+import * as Q from '../js/quiz.js'; import { retention, unkept, wordOf, weak, advice, streak, summaryMarkdown } from '../js/stats.js';
+import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, gradeFree, makePhotoSet, KINDS } from '../js/ai.js'; import { PHOTO, plan, split, finalPlan } from '../js/photo.js'; import { pack, unpack } from '../js/settings.js';
 
 const A = (item, d, ok, mode = 'test', skill = 'x') => ({ id: item + d + mode + Math.random(), t: Date.parse(d + 'T12:00:00Z'), k: 'answer', item, d, ok, mode, skill, subject: '英語' });
 const min = { study: 20, test: 5, reflect: 3, rest: 2, review: 5 };
@@ -127,3 +127,49 @@ test('設定のひかえは元に戻り、壊れたものや不正な値は入�
   for (const x of ['', 'abc', 'LMS1.', pack(c).slice(0, -9)]) assert.equal(unpack(x), null);
   const bad = unpack(pack({ limit: '"><b>', who: '9', schedule: [{ id: 'a', time: '"><b>', days: [] }], turns: [{}] })); assert.deepEqual(bad, { schedule: [], turns: [] });
 });
+
+test('写真の教材: 種類ごとの時間、憶える量、使い方の内訳', () => {
+  const g = (k, m, r) => { const p = plan(k, m, r); return [p.study, p.test, p.words, p.questions]; };
+  assert.deepEqual(g('vocab'), [20, 7, 50, 0]); assert.deepEqual(g('grammar'), [20, 7, 5, 8]); assert.deepEqual(g('reading'), [20, 10, 10, 5]); assert.deepEqual(g('terms'), [20, 5, 0, 15]);
+  assert.equal(plan('vocab', { study: 10 }).words, 25); assert.equal(plan('vocab', { study: 40, test: 5 }).words, 37); // テストで答えきれる量まで
+  assert.equal(plan('vocab', {}, [0.5, 0.5, 0.5]).words, 50); // 単語帳の目標は自動で変えない
+  assert.equal(plan('reading', {}, [1, 1]).words, 10); assert.equal(plan('reading', {}, [0, 0.9, 0.9, 1]).words, 13); assert.equal(plan('reading', {}, [0.5, 0.5, 0.5]).words, 8);
+  for (const v of vocab) assert.equal(Q.makeQuestion(v, vocab, { stage: 5, quick: true }).skill, '単語：意味');
+  for (const k in PHOTO) for (const study of [3, 7, 20, 60]) for (const test of [2, 5, 40]) { const p = plan(k, { study, test }); assert.ok(p.goal >= 1 && p.floor <= p.goal, k); assert.equal(split(k, study).reduce((a, x) => a + x[1], 0), study); }
+});
+test('写真から作るテスト: 画像の送り方と、使えない項目の除外', async () => {
+  const q = { type: 'choice', skill: '内容理解', q: 'q', choices: ['a', 'b', 'c', 'd'], answer: 'a', explain: 'e' }; let sent;
+  const f = data => async (u, o) => { sent = JSON.parse(o.body); return new Response(JSON.stringify({ stop_reason: 'end_turn', usage: { input_tokens: 5e3, output_tokens: 1e3 }, content: [{ type: 'text', text: JSON.stringify(data) }] })); };
+  const run = (kind, data) => makePhotoSet('k', { shots: ['data:image/jpeg;base64,AAAA'], plan: plan(kind), kind: PHOTO[kind] }, f(data));
+  const w = { word: 'adapt', pos: 'v', ja: '適応する' }, v = await run('vocab', { title: 't', subject: '英語', words: [w, { ...w, word: 'Adapt' }, { ...w, word: 'x', ja: ' ' }], questions: [q] });
+  assert.deepEqual(sent.messages[0].content[0], { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' } });
+  assert.equal(v.set.words.length, 1); assert.equal(v.set.questions, undefined); assert.ok(Math.abs(v.cost - 0.02) < 1e-9);
+  const r = await run('reading', { title: 't', subject: '英語', words: [w], questions: [q, { ...q, answer: 'z' }] });
+  assert.equal(r.set.questions.length, 1); assert.equal(Q.makeQuestion(Q.setItems({ ...r.set, id: '1' })[0], []).book, true);
+  await assert.rejects(run('vocab', { title: '', subject: '英語', words: [], questions: [] }), e => /撮り直/.test(e.message) && e.cost > 0);
+  assert.equal(buildCards([A('a', '2027-01-01', false, 'book')]).size, 0); // 本文が要る問題は復習に出さない
+});
+
+test('復習タイム: できなかった項目を翌日の先頭に、まとめの枠は残す', () => {
+  const D = '2027-01-01', N = '2027-01-02', ids = (p, n) => Array.from({ length: n }, (_, i) => p + i), known = () => true;
+  const cards = buildCards([...ids('x', 30).map(i => A(i, D, false)), ...ids('o', 20).map(i => A(i, D, true))]);
+  assert.equal(planReview(cards, D, { known }).ids.length, 0); // 当日は出ない
+  const r = planReview(cards, N, { known, missOnly: true }); assert.equal(r.ids.length, 30); assert.equal(r.miss, 30); assert.equal(reviewMinutes(30, 5), 6); assert.equal(reviewMinutes(3, 5), 5); assert.equal(reviewMinutes(0, 5), 0);
+  assert.equal(planReview(cards, '2027-01-04', { known, cum: ids('o', 20) }).ids.length, 45);
+  assert.equal(planReview(buildCards(ids('x', 70).map(i => A(i, D, false))), N, { known }).ids.length, 50);
+});
+test('単語の定着: 文法などを除き、同じ語は1語と数え、まだの語を集める', () => {
+  const D = '2027-01-01', N = '2027-01-02', ev = [A('v:a', D, false), A('v:b', D, true), A('w:s1:c', D, false), A('v:d', D, true), A('g:t:0', D, true), A('v:a', D, true, 'retry'), A('v:a', N, true, 'review'), A('w:s1:c', N, false, 'review'), A('v:d', '2027-01-04', true, 'review'), A('w:s1:D', '2027-01-04', true)];
+  const [r] = retention(ev, () => 'u', wordOf); assert.deepEqual([r.n, r.kept, r.wait, r.miss], [4, 2, 1, 1]);
+  assert.deepEqual(retention(ev, id => id.slice(0, 2)).map(x => [x.unit, x.n]).sort(), [['v:', 3], ['w:', 2]]);
+  assert.deepEqual(retention(ev, (id, x) => x.first, wordOf).map(x => [x.unit, x.n]), [[D, 4]]);
+  assert.deepEqual(unkept(ev, '2027-01-05', () => true).sort(), ['v:b', 'w:s1:c']); assert.deepEqual(unkept(ev, N, () => true), ['v:b', 'w:s1:c']); // 今日解いた語は後ろ
+  assert.deepEqual(retention([A('g:t:0', D, true)], () => 'u'), []);
+});
+test('例文の問題: 単語の位置と、1回5問の上限', () => {
+  assert.equal(Q.spot('achieve', 'She finally achieved it.').text, 'achieved'); assert.equal(Q.spot('activity', 'Club activities are fun.').text, 'activities'); assert.equal(Q.spot('undergo', 'He underwent surgery.'), null); assert.equal(Q.spot('take off', 'We take off soon.').same, true); assert.equal(Q.spot('〜(', 'x'), null);
+  assert.equal(Q.exampleIds(vocab.slice(0, 50)).size, 5); assert.equal(Q.exampleIds(vocab.slice(0, 6)).size, 2); assert.equal(Q.exampleIds(gram).size, 0);
+  for (const v of vocab) for (const r of [0.1, 0.9]) { let f = true; const q = Q.makeQuestion(v, vocab, { example: true, quick: true, rnd: () => f ? (f = false, r) : Math.random() }); assert.equal(new Set(q.choices).size, 4); assert.ok(q.choices.includes(q.answer)); if (q.skill.endsWith('空所')) assert.ok(!Q.spot(v.word, q.q.split('\n')[0]), v.word); }
+});
+test('学習0分のまとめテストは、テストから始まる', () => assert.deepEqual(createSession({ id: 'w', now: 0, turns: [{ m: 'weak', plan: finalPlan(7) }], min }).steps.map(x => x.p), ['test', 'reflect']));
+test('総括テスト: 7分と10分の問題数', () => { assert.deepEqual([finalPlan(7).count, finalPlan(10).count], [46, 70]); assert.equal(Q.exampleIds(vocab.slice(0, 46), 10).size, 10); });

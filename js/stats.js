@@ -17,6 +17,29 @@ export function skills(events) {
 }
 export const weak = events => skills(events).filter(s => s.n >= 5 && s.rate < 0.75);
 
+// 項目の番号から単語・熟語を取り出す(内蔵 v:単語、単語帳と写真 w:教材:単語)。文法などは undefined
+export const wordOf = id => (id.startsWith('v:') ? id.slice(2) : id.startsWith('w:') ? id.slice(id.indexOf(':', 2) + 1) : undefined)?.toLowerCase();
+// 単語の定着。unitOf でまとめる単位(教材・日・全体)を、keyOf で同じ語とみなす番号を決める。
+// 初めてテストした日より後の復習で正解できた(kept)、まだ復習で確かめていない(wait)、最後の解答が不正解か時間切れ(miss)
+export function wordStates(events, keyOf = id => id) {
+  const items = new Map();
+  for (const e of events) if (e.k === 'answer' && e.mode !== 'retry' && e.mode !== 'book' && wordOf(e.item)) { const k = keyOf(e.item), first = items.get(k)?.first ?? e.d; items.set(k, { id: e.item, first, d: e.d, state: !e.ok ? 'miss' : e.d > first ? 'kept' : 'wait' }); }
+  return items;
+}
+export function retention(events, unitOf, keyOf) {
+  const by = new Map();
+  for (const x of wordStates(events, keyOf).values()) {
+    const u = unitOf(x.id, x); if (!u) continue;
+    const r = by.get(u) ?? by.set(u, { unit: u, d: x.first, n: 0, kept: 0, wait: 0, miss: 0 }).get(u);
+    r.n++; r[x.state]++; if (x.first > r.d) r.d = x.first;
+  }
+  return [...by.values()].map(r => ({ ...r, rate: r.kept / r.n })).sort((a, b) => b.d.localeCompare(a.d));
+}
+// まだ定着していない語を無作為に並べる。今日テストした語は、同じ日にくり返しても定着と数えないため後ろへ
+export function unkept(events, today, known, rnd = Math.random) {
+  return [...wordStates(events.filter(e => e.k === 'answer' && known(e.item)), wordOf).values()].filter(x => x.state !== 'kept')
+    .map(x => [x.id, (x.d === today) + rnd()]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+}
 export function daily(events, today, n = 14) {
   const out = Array.from({ length: n }, (_, i) => ({ d: addDays(today, i - n + 1), min: 0, turns: 0, ok: 0, n: 0 }));
   const at = new Map(out.map(x => [x.d, x]));
