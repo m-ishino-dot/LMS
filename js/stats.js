@@ -2,11 +2,8 @@
 import { dayOf, dayNum, addDays, buildCards, dueItems } from './srs.js';
 
 export const PASS = 60; // 記述式はこの点以上を「できた」とする
-// 1つの答案に採点が重なったら(自己採点のあとにAIの採点が届いたなど)、最後のものを使う
-export const latestGrades = events => new Map(events.filter(e => e.k === 'grade').map(e => [e.ref, e]));
 export function scored(events) {
-  const last = latestGrades(events);
-  return events.filter(e => e.k !== 'grade' || last.get(e.ref) === e).flatMap(e => e.k === 'answer' && e.mode !== 'retry' ? [{ skill: e.skill, subject: e.subject, ok: e.ok, t: e.t, d: e.d }]
+  return events.flatMap(e => e.k === 'answer' && e.mode !== 'retry' ? [{ skill: e.skill, subject: e.subject, ok: e.ok, t: e.t, d: e.d }]
     : e.k === 'grade' ? [{ skill: e.skill, subject: e.subject, ok: e.score >= PASS, t: e.t, d: e.d }] : []);
 }
 export function skills(events) {
@@ -54,8 +51,6 @@ export function advice(events, now) {
   }
   return out.length ? out : ['大きな弱点は見つかっていません。このリズムを続けましょう。'];
 }
-export const nameOf = (events, who) => events.filter(e => e.k === 'name' && e.of === who).at(-1)?.name || `学習者${who}`;
-export const summaries = (events, now) => ['1', '2'].map(w => [w, events.filter(e => e.who === w)]).filter(x => x[1].length).map(([w, ev]) => [`summary-${w}.md`, summaryMarkdown(nameOf(events, w), ev, now)]);
 export function summaryMarkdown(name, events, now) {
   const today = dayOf(now), t = events.filter(e => e.k === 'turn');
   const cell = s => String(s).replace(/[|\n]/g, ' ');
