@@ -1,5 +1,5 @@
 import * as St from './store.js'; import * as Q from './quiz.js'; import * as S from './session.js'; import * as Stat from './stats.js';
-import { dayOf, buildCards, dueItems, cumulativeItems } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet, gradeFree } from './ai.js';
+import { dayOf, buildCards, dueItems, cumulativeItems } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet } from './ai.js';
 
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -13,14 +13,14 @@ let hideJa = false, aiForm = { kind: 'reading', range: '' };
 /* ---- 履歴から読み出すもの ---- */
 const mine = (who = cfg.who) => all.filter(e => e.who === who);
 const log = e => St.log({ who: cfg.who, ...e });
-const nameOf = who => all.filter(e => e.k === 'name' && e.of === who).at(-1)?.name || `学習者${who}`;
+const nameOf = who => Stat.nameOf(all, who);
 const sets = () => { const gone = new Set(all.filter(e => e.k === 'setdel').map(e => e.ref)); return all.filter(e => e.k === 'set' && !gone.has(e.set.id)).map(e => e.set).reverse(); };
 const setPool = s => s.words ? s.words.map(w => ({ ...w, id: `w:${s.id}:${w.word}`, unit: `set:${s.id}`, subject: '英語' })) : Q.setItems(s);
 const inner = m => builtin.find(s => 'set:' + s.id === m);
 const isAi = m => m.startsWith('ai:'), kindOf = m => KINDS[m.slice(3)];
 const items = () => [...base, ...sets().flatMap(setPool), ...(sess?.turns ?? []).filter(t => isAi(t.m)).map(t => Q.recallItem(t, kindOf(t.m).subject))];
 const spent = () => { const m = dayOf(Date.now()).slice(0, 7); return all.filter(e => e.k === 'cost' && e.d.startsWith(m)).reduce((a, e) => a + e.usd, 0); };
-const pending = who => { const done = new Set(all.filter(e => e.k === 'grade').map(e => e.ref)); return mine(who).filter(e => e.k === 'free' && !done.has(e.id)); };
+const pending = who => { const done = Stat.latestGrades(all); return mine(who).filter(e => e.k === 'free' && !done.has(e.id)); };
 
 function materials() {
   return [['英単語', Object.entries(Q.LEVELS).map(([l, n]) => [`vocab:${l}`, `英単語 ${n}`])],
@@ -116,7 +116,7 @@ async function doSync(loud) {
   if (!cfg.repo || !cfg.token || syncing) return; syncing = true; $('#status').textContent = '保存中…';
   try {
     const seen = all.length ? local.get('seen:' + cfg.repo, {}) : {};
-    const r = await sync(github(cfg), { ...St, merge: St.merge }, seen, () => ['1', '2'].filter(w => mine(w).length).map(w => [`summary-${w}.md`, Stat.summaryMarkdown(nameOf(w), mine(w), Date.now())]));
+    const r = await sync(github(cfg), { ...St, merge: St.merge }, seen, () => Stat.summaries(all, Date.now()));
     local.set('seen:' + cfg.repo, seen); lastSync = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }); $('#status').textContent = `GitHubに保存済み ${lastSync}`;
     if (r.got && !sess && view !== 'settings' && view !== 'sets') render(); if (loud) toast('GitHubと同期しました');
   } catch (e) { $('#status').textContent = '未保存(端末内に保管)'; if (loud) toast(e instanceof TypeError ? 'GitHubに接続できません。通信環境を確かめてください' : e.message); } finally { syncing = false; }
@@ -138,11 +138,6 @@ async function prepare(turn) {
   if (!r) return;
   const set = { id: uid(), ai: true, ...r.set }; log({ k: 'set', set });
   if (sess?.id === sid && sess.i === i) { sess.turns[S.current(sess).turn].ids = Q.setItems(set).map(x => x.id); keep(); render(); }
-}
-async function gradeOne(id) {
-  const e = all.find(x => x.id === id), it = items().find(x => x.id === e.item);
-  const r = await ai(id, () => gradeFree(cfg.key, { ...e, passage: it?.passage, goal: cfg.goal })); if (!r) return;
-  log({ k: 'grade', ref: id, item: e.item, skill: e.skill, subject: e.subject, who: e.who, score: r.score, good: r.good, fix: r.fix, revised: r.revised, by: 'ai' }); render(); doSync();
 }
 
 /* ---- 画面 ---- */
@@ -173,9 +168,9 @@ function question(q) {
   return `${p}<p class="q ${q.q.length > 40 ? 'long' : ''}">${esc(q.q)}</p>${a ? `<p><button data-act="say" data-v="${esc(a)}">音声を再生</button></p>` : ''}${body}`;
 }
 function freeCard(id) {
-  const e = all.find(x => x.id === id), g = all.find(x => x.k === 'grade' && x.ref === id); if (!e) return '';
-  return `<details ${g ? '' : 'open'}><summary>${esc(e.skill)}${g ? `：${g.score}点` : '：採点待ち'}</summary><p class="pre">${esc(e.q)}</p><h3>答案</h3><p class="pre">${esc(e.text)}</p>${g ? `${g.by === 'ai' ? `<p class="sub">AI(Claude)による採点です。誤りがありうるため、模範解答と見比べてください。</p><h3>良い点</h3><p class="pre">${esc(g.good)}</p><h3>直す点</h3><p class="pre">${esc(g.fix)}</p><h3>改善例</h3><p class="pre">${esc(g.revised)}</p>` : '<p class="sub">自分か保護者による採点</p>'}<h3>模範解答</h3><p class="pre">${esc(e.answer)}</p>`
-    : `<p><button class="go" data-act="grade" data-v="${id}" ${busy ? 'disabled' : ''}>${busy === id ? '採点しています…' : 'AIで採点する'}</button></p><details><summary>模範解答を見て自分で採点</summary><p class="pre">${esc(e.answer)}</p><p class="pre sub">${esc(e.explain)}</p><div class="row"><label>点数(0〜100)<input type="number" inputmode="numeric" min="0" max="100" id="pt-${id}"></label><button class="fix" data-act="point" data-v="${id}">この点数で記録</button></div><div class="row"><button data-act="self" data-v="${id}" data-s="100">できた</button><button data-act="self" data-v="${id}" data-s="50">半分</button><button data-act="self" data-v="${id}" data-s="0">できなかった</button></div></details>`}</details>`;
+  const e = all.find(x => x.id === id), g = Stat.latestGrades(all).get(id); if (!e) return '';
+  return `<details ${g ? '' : 'open'}><summary>${esc(e.skill)}${g ? `：${g.score}点` : '：採点待ち'}</summary><p class="pre">${esc(e.q)}</p><h3>答案</h3><p class="pre">${esc(e.text)}</p>${g ? `${g.by !== 'self' ? `<p class="sub">AI(${g.by === 'gemini' ? 'Gemini' : 'Claude'})による採点です。誤りがありうるため、模範解答と見比べてください。</p><h3>良い点</h3><p class="pre">${esc(g.good)}</p><h3>直す点</h3><p class="pre">${esc(g.fix)}</p><h3>改善例</h3><p class="pre">${esc(g.revised)}</p>` : '<p class="sub">自分か保護者による採点</p>'}<h3>模範解答</h3><p class="pre">${esc(e.answer)}</p>`
+    : `<p>採点が終わると、同期したときに結果がここへ届きます。</p><details><summary>模範解答を見て自分で採点</summary><p class="pre">${esc(e.answer)}</p><p class="pre sub">${esc(e.explain)}</p><div class="row"><label>点数(0〜100)<input type="number" inputmode="numeric" min="0" max="100" id="pt-${id}"></label><button class="fix" data-act="point" data-v="${id}">この点数で記録</button></div><div class="row"><button data-act="self" data-v="${id}" data-s="100">できた</button><button data-act="self" data-v="${id}" data-s="50">半分</button><button data-act="self" data-v="${id}" data-s="0">できなかった</button></div></details>`}</details>`;
 }
 function studyBody(t) {
   const by = new Map(items().map(x => [x.id, x])), own = t.ids.map(i => by.get(i)).filter(Boolean);
@@ -250,7 +245,7 @@ const autoUrl = () => location.origin + location.pathname + '#auto';
 function settings() {
   const num = (k, t, v, a, b) => `<label>${t}<input type="number" inputmode="numeric" data-num="${k}" min="${a}" max="${b}" value="${v}"></label>`;
   return `<h1>設定</h1><h2>この端末で学ぶ人</h2><div class="row"><label>学習者<select data-set="who">${['1', '2'].map(w => `<option value="${w}" ${w === cfg.who ? 'selected' : ''}>${esc(nameOf(w))}</option>`).join('')}</select></label><label>表示名<input id="name" value="${esc(nameOf(cfg.who))}"></label></div>
-  <label>志望校・現在のレベル(AIの出題と採点に使います)<input data-set="goal" value="${esc(cfg.goal)}" placeholder="例: ○○大学△△学部、英検2級"></label>
+  <label>志望校・現在のレベル(AIの出題に使います)<input data-set="goal" value="${esc(cfg.goal)}" placeholder="例: ○○大学△△学部、英検2級"></label>
   <h2>時間(分)</h2><div class="row">${num('study', '学習', cfg.min.study, 1, 60)}${num('test', 'テスト', cfg.min.test, 1, 40)}${num('reflect', '振り返り', cfg.min.reflect, 1, 30)}${num('rest', '休憩', cfg.min.rest, 1, 30)}${num('review', '復習テスト', cfg.min.review, 1, 30)}${num('nq', '単語の問題数', cfg.nq, 5, 50)}</div>
   <h2>自動開始</h2>${cfg.schedule.map((x, i) => `<div class="turn"><div class="row"><input type="time" data-time="${i}" value="${x.time}" aria-label="開始時刻"><button class="fix" data-act="deltime" data-v="${i}">削除</button></div><div class="row wk">${[...DAYS].map((d, j) => `<label class="fix"><input type="checkbox" data-day="${i}" value="${j}" ${x.days.includes(j) ? 'checked' : ''}> ${d}</label>`).join('')}</div></div>`).join('')}<p><button data-act="addtime">時刻を追加</button></p>
   <p>このページを開いている間は、時刻になると自動で始まります。閉じていても始めるには、iPhoneの「ショートカット」に次の設定をします。</p>
@@ -286,7 +281,7 @@ const act = {
   hide: () => { hideJa = !hideJa; render(); }, peek: (v, el) => el.classList.toggle('show'),
   retry: () => { sess.retry = { qs: questions(Q.shuffle([...new Set(sess.misses.filter(m => !m.free).map(m => m.q.item))])) }; if (!sess.retry.qs.length) sess.retry = null; keep(); render(); },
   retrynext: () => { sess.retry.fb = null; if (!sess.retry.qs.length) { sess.retry = null; toast('全部できました'); } keep(); render(); },
-  grade: gradeOne, self: (v, el) => { const e = all.find(x => x.id === v); log({ k: 'grade', ref: v, item: e.item, skill: e.skill, subject: e.subject, who: e.who, score: +el.dataset.s, by: 'self' }); render(); },
+  self: (v, el) => { const e = all.find(x => x.id === v); log({ k: 'grade', ref: v, item: e.item, skill: e.skill, subject: e.subject, who: e.who, score: +el.dataset.s, by: 'self' }); render(); },
   point: (v, el) => { const n = $(`#pt-${v}`).value; if (n === '' || !(+n >= 0 && +n <= 100)) return toast('0から100までの点数を入れてください'); act.self(v, { dataset: { s: Math.round(+n) } }); },
   make: createSet, solve: v => start([{ m: 'set:' + v }], false), plan: v => { if (cfg.turns.length >= 6) return toast('ターンは6つまでです。先に1つ外してください'); cfg.turns.push({ m: 'set:' + v }); save(); toast('今日のターンに足しました'); },
   delset: v => { if (!twice('del' + v, '削除するなら、もう一度押してください')) return; log({ k: 'setdel', ref: v }); cfg.turns = cfg.turns.filter(t => t.m !== 'set:' + v); if (!cfg.turns.length) cfg.turns = [{ m: 'vocab:2' }]; save(); render(); doSync(); },
