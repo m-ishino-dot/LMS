@@ -11,10 +11,10 @@ const saved = local.get('settings', {}); const cfg = { ...DEF, ...saved, min: { 
 const save = async () => { cfg.at = Date.now(); const a = local.set('settings', cfg), b = await vault.put(cfg); if (!a && !b) toast('この画面では設定を保存できません。プライベートブラウズを使っていないか確かめてください'); };
 let base = [], topics = [], videos = [], builtin = [], vsub = '', sess = local.get('session'), view = 'home', viewer = cfg.who, count = null, busy = '', away = false, lastSync = '';
 let hideJa = false, aiForm = { kind: 'reading', range: '' }, photoKind = 'vocab', shots = [];
-let add = { src: '', name: '', text: '', url: '', from: '', file: '' }, prog = '', wf = { sort: 'date' }, wmax = 50, openW = '', editW = false;
+let add = { src: '', name: '', text: '', url: '', from: '', file: '' }, prog = '', wf = { sort: 'date' }, wmax = 50, openW = '', editW = false, added = null;
 // 下のメニュー。group の画面は「その他」の中に置く
-const TABS = [['home', '今日'], ['words', 'ボクタン'], ['dict', '英英'], ['record', '記録'], ['more', 'その他']];
-const MORE = [['photo', '写真から暗記テスト', '教材のページを撮り、その範囲のテストを作る'], ['videos', '講義動画', 'YouTubeの講義で学び、そのままテストへ進む'], ['sets', '問題', '応用問題を解く、AIで問題を作る、記述を採点する'], ['settings', '設定', '時間、自動開始、GitHubへの保存、APIキー']];
+const TABS = [['home', '今日'], ['sets', '問題'], ['words', 'ボクタン'], ['record', '記録'], ['more', 'その他']];
+const MORE = [['dict', '英英辞書', '知っている単語を、英語の定義と組み合わせで確かめる'], ['photo', '写真から暗記テスト', '教材のページを撮り、その範囲のテストを作る'], ['videos', '講義動画', 'YouTubeの講義で学び、そのままテストへ進む'], ['settings', '設定', '時間、自動開始、GitHubへの保存、APIキー']];
 
 /* ---- 履歴から読み出すもの ---- */
 const mine = (who = cfg.who) => all.filter(e => e.who === who);
@@ -31,7 +31,9 @@ const isWeak = m => m.startsWith('weak:');
 const unkept = () => { const by = new Set(items().map(x => x.id)); return Stat.unkept(mine(), dayOf(Date.now()), id => by.has(id)); };
 const planOf = m => { const p = m.startsWith('set:') && !inner(m) && sets().find(s => 'set:' + s.id === m && s.photo); return p ? planFor(p.photo, p.min) : isWeak(m) ? finalPlan(+m.slice(5)) : inner(m)?.min; };
 const isAi = m => m.startsWith('ai:'), kindOf = m => KINDS[m.slice(3)];
-const items = () => [...W.patched([...base, ...sets().flatMap(setPool)], W.patches(all)), ...(sess?.turns ?? []).filter(t => isAi(t.m)).map(t => Q.recallItem(t, kindOf(t.m).subject)), ...(sess?.turns ?? []).filter(t => isPhoto(t.m)).map(recallPhoto)];
+// 解いた内蔵の応用問題にある「先に確かめる語句」。学習した単語として一覧に入れる
+const setWords = () => { const first = new Map(); for (const e of mine()) if (e.k === 'turn' && !first.has(e.mat)) first.set(e.mat, e.d); return builtin.filter(s => s.words && first.has('set:' + s.id)).flatMap(s => s.words.map(([word, ja]) => ({ id: `w:${s.id}:${word}`, type: 'vocab', unit: 'setwords', src: W.SETWORDS, d: first.get('set:' + s.id), subject: '英語', word, ja }))); };
+const items = () => [...W.patched([...base, ...setWords(), ...sets().flatMap(setPool)], W.patches(all)), ...(sess?.turns ?? []).filter(t => isAi(t.m)).map(t => Q.recallItem(t, kindOf(t.m).subject)), ...(sess?.turns ?? []).filter(t => isPhoto(t.m)).map(recallPhoto)];
 // 単語一覧「ボクタン」。形は js/words.js の catalog を参照
 const bokutan = (who = cfg.who) => W.catalog(items(), mine(who), W.patches(all));
 const sources = () => [...new Set([...W.SOURCES, ...all.filter(e => e.k === 'src').map(e => e.name), ...sets().filter(s => s.words).map(W.srcOf)])];
@@ -89,6 +91,7 @@ function fill(turn) {
   if (turn.r.startsWith('src:')) { const seen = new Set(); own = own.filter(x => !seen.has(x.word.toLowerCase()) && seen.add(x.word.toLowerCase())); }
   if (turn.r.startsWith('grammar:')) { const other = base.filter(x => x.unit.startsWith('grammar:') && x.unit !== turn.r && cards.has(x.id)); own = [...own, ...Q.pickItems(other, cards, Math.max(0, Math.min(10, cfg.nq) - own.length))]; }
   else own = [...own.filter(x => x.type !== 'vocab'), ...Q.pickItems(own.filter(x => x.type === 'vocab'), cards, turn.plan?.words ?? cfg.nq)];
+  const met = new Set(mine().flatMap(e => e.k === 'seen' ? e.ids : e.k === 'answer' ? [e.item] : [])), first = own.filter(x => x.type === 'vocab' && !met.has(x.id)).map(x => x.id); if (first.length) log({ k: 'seen', ids: first }); // テストの前に学んだ語も一覧に入れる
   turn.ids = own.map(x => x.id); turn.title = isPhoto(turn.m) ? `写真 ${PHOTO[turn.plan.kind].label}` : isAi(turn.m) ? turn.video || titleOf(turn.m) : titleOf(turn.r);
 }
 function enter() {
@@ -207,6 +210,7 @@ function home() {
   return `<h1>今日は${n}ターン、${Math.floor(m / 60) ? Math.floor(m / 60) + '時間' : ''}${m % 60 ? m % 60 + '分' : ''}</h1>
   <p>${r.ids.length ? `最初に復習タイムが${r.ids.length}問(${r.min}分)あります。${r.miss ? `前回できなかった${r.miss}問を含みます。` : ''}${r.cum.length ? '3日分のまとめを含みます。' : ''}` : '今日の復習はありません。'}</p>
   <button class="go" data-act="start">はじめる</button>
+  <p><button data-act="go" data-v="sets" style="width:100%">写真を撮って単語を追加する</button></p>
   <p><button data-act="go" data-v="photo" style="width:100%">教材の写真から暗記テストを作る</button></p>
   <p class="sub">${nx ? `自動開始: ${esc(nx)}` : '開始時刻は「設定」で決められます。'}</p>
   ${cfg.repo && cfg.token ? '' : '<p class="sub">この画面には、記録の保存先がまだ設定されていません。設定したことがあるなら、「設定」の「設定のひかえ」で戻せます。</p>'}
@@ -327,14 +331,14 @@ function builtinView() {
 }
 function setsView() {
   const w = Stat.weak(mine()).slice(0, 3).map(x => x.skill), p = pending();
-  return `${builtinView()}<h1 class="next">AIで問題を作る</h1><p>動画や授業で学んだ範囲を書くと、レベルと弱点に合わせた問題をClaudeが作ります。${w.length ? `いまの弱点「${esc(w.join('、'))}」も反映します。` : ''}</p>
+  return `${photoAdd()}${builtinView().replace('<h1>', '<h1 class="next">')}<h1 class="next">AIで問題を作る</h1><p>動画や授業で学んだ範囲を書くと、レベルと弱点に合わせた問題をClaudeが作ります。${w.length ? `いまの弱点「${esc(w.join('、'))}」も反映します。` : ''}</p>
   <label>種類<select id="kind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${k === aiForm.kind ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
   <label>範囲・学んだ動画<input id="range" value="${esc(aiForm.range)}" placeholder="例: 二次関数の最大・最小 / 鎌倉幕府の成立"></label>
   <button class="go" data-act="make" ${busy ? 'disabled' : ''}>${busy === 'make' ? '作っています…(1分ほどかかります)' : '問題を作る'}</button>
   <p class="sub">今月のAI利用 約${spent().toFixed(2)}ドル / 上限${cfg.limit}ドル${cfg.key ? '' : '。使うには「設定」でAPIキーを登録してください。'}</p>
   ${p.length ? `<h2>採点待ちの答案</h2>${p.map(e => freeCard(e.id)).join('')}` : ''}
   <h2>作った問題</h2>${sets().filter(s => !s.from).map(s => `<details><summary>${esc(s.subject)}　${esc(s.title)}(${sizeOf(s)}問)</summary><p class="row"><button class="go" data-act="solve" data-v="${esc(s.id)}">1ターン解く</button><button data-act="plan" data-v="${esc(s.id)}">今日のターンに足す</button><button data-act="delset" data-v="${esc(s.id)}">削除</button></p><details><summary>内容と正解を確認する</summary>${s.ai ? '<p class="sub">AI(Claude)が作った問題です。誤りがありうるため、おかしいと思ったら教材で確かめてください。</p>' : ''}${s.passage ? `<div class="passage">${esc(s.passage)}</div>` : ''}${(s.words ?? []).map(x => `<p>${esc(x.word)}　${esc(x.ja)}</p>`).join('')}${(s.questions ?? []).map((q, i) => `<h3 class="pre">${i + 1}. ${esc(q.q)}</h3>${q.choices ? `<p>${q.choices.map(esc).join(' / ')}</p>` : ''}<p class="maru pre">${esc(q.answer)}</p><p class="pre sub">${esc(q.explain)}</p>`).join('')}</details></details>`).join('') || '<p>まだありません。</p>'}
-  <h2>自分の単語帳を入れる</h2><p>単語の取り込みは「ボクタン」にまとめました。</p><button data-act="go" data-v="add">単語を取り込む</button>`;
+  `;
 }
 const man = n => n >= 1e4 ? `約${(n / 1e4).toFixed(n < 1e5 ? 1 : 0)}万回` : `${n}回`;
 function videoView() {
@@ -389,6 +393,18 @@ function addUrl() {
   if (u.length > 250) return toast('URLが長すぎます(250字まで)。文章をコピーして貼り付けてください');
   add.from = 'url'; add.file = u; find({ url: u });
 }
+// 写真を撮って単語を追加する。問題タブの一番上に置く
+const photoAdd = () => `<h1>写真を撮って単語を追加</h1><p>単語帳やプリントを撮ると、英単語を読み取り、意味・例文・難易度を付けて「ボクタン」に加えます。</p>
+  ${srcPicker()}${shotPicker()}<button class="go" data-act="addshots" ${shots.length && !busy ? '' : 'disabled'}>${addState() ?? '写真から単語を追加する'}</button>
+  ${cfg.key ? '' : '<p>使うには「設定」でClaudeのAPIキーを登録してください。</p>'}<p><button data-act="go" data-v="add">ファイル・URL・手入力で追加する</button></p>
+  <p class="sub">写真は単語を読み取るためにClaudeへ送り、アプリにもGitHubにも残しません。</p>`;
+const addState = () => busy === 'find' ? '単語を読み取っています…' : busy === 'words' ? `意味と例文を作っています… ${prog}` : null;
+const srcPicker = () => `<label>ソース<select data-add="src">${sources().map(s => `<option ${s === (add.src || W.SOURCES[0]) ? 'selected' : ''}>${esc(s)}</option>`).join('')}<option value="+" ${add.src === '+' ? 'selected' : ''}>新しいソースを作る</option></select></label>${add.src === '+' ? `<label>新しいソースの名前<input data-add="name" value="${esc(add.name)}" placeholder="例: 学校の小テスト"></label>` : ''}`;
+async function addShots_() {
+  if (!shots.length || busy) return; if (add.src === '+' && !add.name.trim()) return toast('ソースの名前を入れてください');
+  add.from = 'photo'; add.file = ''; const r = await ai('find', () => findWords(cfg.key, { shots, goal: cfg.goal })); if (!r) return;
+  shots = []; if (cfg.manualAdd) go('add'); taken(r.words);
+}
 async function find(x) { const r = await ai('find', () => findWords(cfg.key, { ...x, goal: cfg.goal })); if (r) taken(r.words); }
 // 読み取った語を欄に入れる。自動なら、そのまま意味と例文を作って保存する
 function taken(list) { add.text = W.toLines(W.uniq(list)); render(); if (cfg.manualAdd || !cfg.key) toast(`${list.length}語を読み取りました。確かめて保存してください`); else addWords(); }
@@ -413,7 +429,8 @@ async function addWords() {
   prog = ''; add.text = [W.toLines([...lost, ...left]), ...unread].filter(Boolean).join('\n'); if (!left.length) { add.from = add.file = add.url = ''; }
   if (n) toast(`${n}語を「${src}」に保存しました${skip ? `(${skip}語は登録済み)` : ''}${left.length ? `。残り${left.length}語は続けて保存できます` : lost.length ? `。${lost.length}語は意味を決められず、欄に残しました` : ''}${unread.length ? `。読み取れない${unread.length}行も欄に残しました` : ''}`);
   else if (!left.length && skip) toast('すべて登録済みの単語です'); else if (left.length && !cfg.key) toast('意味のない単語は、設定でAPIキーを登録すると作れます');
-  if (n && !add.text && view === 'add') { wf = { sort: 'date', src }; go('words'); } else render();
+  if (n) added = { src, n };
+  if (n && !add.text && ['add', 'sets'].includes(view)) { wf = { sort: 'date' }; go('words'); } else { if (add.text && view === 'sets') view = 'add'; render(); } // 残った語があれば、欄のある画面で見せる
   if (n) doSync();
 }
 const lacking = list => list.filter(w => !w.level || !w.ex);
@@ -439,9 +456,10 @@ function levelResult(lv) { return `<section class="hero"><h2>難易度ごとの�
 function wordsView() {
   const every = bokutan(), list = W.sorted(W.narrow(every, wf), wf.sort), n = list.length, c = Object.fromEntries(Object.keys(W.STATES).map(k => [k, list.filter(w => w.state === k).length]));
   const rec = sets().filter(s => s.words), lack = lacking(every).length, checks = mine().filter(e => e.k === 'turn' && e.mat === 'check').slice(-5).reverse(), sizes = [...new Set([20, 50].map(x => Math.min(x, n)))];
-  if (!every.length) return `<h1>ボクタン</h1><p>集めた単語が、ここに一覧で並びます。PDF・Excel・テキスト・URL・手入力から取り込むと、意味と例文をAIが作ります。</p><button class="go" data-act="go" data-v="add">単語を取り込む</button><p class="sub">写真から作ったテストの単語と、テストを受けた内蔵の単語も、自動で入ります。</p>`;
+  if (!every.length) return `<h1>ボクタン</h1><p>学習した単語が、ここに全部並びます。初めから入っている英単語も、1回学習すると自動で入ります。</p><button class="go" data-act="go" data-v="home">「今日」で学習を始める</button><p><button data-act="go" data-v="sets" style="width:100%">写真を撮って単語を追加する</button></p>`;
   const bar = [['kept', 'var(--kept)'], ['wait', 'var(--wait)'], ['miss', 'var(--miss)'], ['new', 'var(--line)']];
-  return `<h1>ボクタン</h1><button class="go" data-act="go" data-v="add">単語を取り込む</button>
+  return `<h1>ボクタン</h1><p>学習した単語 ${every.length}語。初めから入っている英単語と、自分で追加した単語の両方です。</p>
+  ${added ? `<section class="hero"><h2>${esc(added.src)}に${added.n}語を追加しました</h2><button class="go" data-act="addedturn" data-v="${esc(added.src)}">毎日のトレーニングに1ターン足す</button><p class="row" style="margin-bottom:0"><button data-act="addednow" data-v="${esc(added.src)}">いま1ターン学ぶ</button><button data-act="addedok">閉じる</button></p></section>` : ''}
   <div class="row"><label>ソース<select data-wf="src"><option value="">すべて</option>${[...new Set([...every.flatMap(w => w.srcs), ...sources()])].map(s => `<option ${s === wf.src ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>${pick('sort', '並べ替え', Object.entries(W.SORTS))}</div>
   <details ${wf.level || wf.state || wf.az || wf.from || wf.to ? 'open' : ''}><summary>範囲をしぼる</summary><div class="row">${pick('level', '難易度', [['', 'すべて'], ...Object.entries(W.LEVEL_NOTE), ['none', '難易度なし']])}${pick('state', '定着', [['', 'すべて'], ...Object.entries(W.STATES)])}</div>
   <div class="row"><label>取得日(から)<input type="date" data-wf="from" value="${esc(wf.from)}"></label><label>取得日(まで)<input type="date" data-wf="to" value="${esc(wf.to)}"></label></div>${pick('az', '頭文字', [['', 'すべて'], ...W.AZ.map(x => [x, x.replace('-', '〜')])])}<button data-act="wclear">しぼり込みを解く</button></details>
@@ -450,6 +468,7 @@ function wordsView() {
   <h2>この範囲でレベルチェックテスト</h2><div class="row">${sizes.map(x => `<button data-act="check" data-v="${x}">${x}問・${W.checkMinutes(x)}分</button>`).join('')}</div>` : '<p>この範囲の単語はありません。</p>'}</section>
   ${lack && cfg.key ? `<p>難易度か例文のない単語が${lack}語あります。<button data-act="fillwords" ${busy ? 'disabled' : ''}>${busy === 'fill' ? '作っています…' : `AIで補う(${Math.min(40, lack)}語)`}</button></p>` : ''}
   ${n ? `<p><button data-act="hide">${hideJa ? '意味を全部見せる' : '意味を隠す'}</button></p>` : ''}<div class="${hideJa ? 'hide' : ''}">${list.slice(0, wmax).map(wordCard).join('')}</div>${n > wmax ? `<p><button data-act="wmore">続きを見る(残り${n - wmax}語)</button></p>` : ''}
+  <p><button data-act="go" data-v="sets" style="width:100%">写真を撮って単語を追加する</button></p>
   <p class="sub">楕円は復習の進み具合です。期日に正解するたび1つ増え、間違えると空に戻ります。「定着」は、初めてテストした日の翌日以降に、いちばん新しい解答が正解だった語です。訳・例文・難易度はAIが付けた目安なので、Weblioのリンクで確かめてください。</p>
   ${checks.length ? `<h2>レベルチェックの記録</h2>${checks.map(e => `<div class="turn row"><span>${md(e.d)}　${esc(e.title.replace('レベルチェック ', ''))}${e.lv ? `<br><span class="sub">${[1, 2, 3].filter(l => e.lv[l]).map(l => `${Q.LEVELS[l]} ${e.lv[l].join('/')}`).join('　')}</span>` : ''}</span><b class="fix">${e.score}/${e.total}</b></div>`).join('')}` : ''}
   ${rec.length ? `<h2>取り込みの記録</h2><p class="sub">取り込むたびに自動で残り${cfg.repo && cfg.token ? '、GitHubにも保存されます' : 'ます。いまはこの端末の中だけです。「設定」で保存先を決めると、GitHubにも残ります'}。</p>${cfg.repo && cfg.token ? '<p><button data-act="sync">いますぐGitHubに保存</button></p>' : ''}${rec.slice(0, 30).map(s => `<details><summary>${md(s.d)}　${esc(W.srcOf(s))}(${s.words.length}語)</summary><p class="sub">${s.photo ? '写真' : { url: 'URL', manual: '手入力' }[s.from] ?? esc((s.from ?? '手入力').toUpperCase())}${s.file ? `　${esc(s.file)}` : ''}<br>${s.words.slice(0, 12).map(w => esc(w.word)).join('、')}${s.words.length > 12 ? ' ほか' : ''}</p><button data-act="delset" data-v="${esc(s.id)}">この取り込みを削除</button></details>`).join('')}` : ''}`;
@@ -457,15 +476,14 @@ function wordsView() {
 function addView() {
   const w = ['find', 'words'].includes(busy);
   return `<h1>単語を取り込む</h1><p>ファイル・URL・手入力から単語を集め、基本の訳を2つまで、例文、受験での難易度を付けて「ボクタン」に保存します。</p>
-  <label>ソース<select data-add="src">${sources().map(s => `<option ${s === (add.src || W.SOURCES[0]) ? 'selected' : ''}>${esc(s)}</option>`).join('')}<option value="+" ${add.src === '+' ? 'selected' : ''}>新しいソースを作る</option></select></label>
-  ${add.src === '+' ? `<label>新しいソースの名前<input data-add="name" value="${esc(add.name)}" placeholder="例: 学校の小テスト"></label>` : ''}
+  ${srcPicker()}
   <label><input type="checkbox" id="wauto" ${cfg.manualAdd ? '' : 'checked'}> ファイルやURLを読んだら、確認せずに自動で保存する</label>
   <label class="pick">ファイルを選ぶ(PDF・Excel・CSV・txt)<input type="file" id="wfile" accept=".pdf,.xlsx,.xlsm,.csv,.tsv,.txt,.md,application/pdf,text/plain" ${busy ? 'disabled' : ''}></label>
   <div class="row" style="align-items:end"><label>URL<input type="url" data-add="url" value="${esc(add.url)}" placeholder="https://" autocapitalize="off"></label><button class="fix" style="margin-bottom:12px" data-act="addurl" ${busy ? 'disabled' : ''}>読み取る</button></div>
   <label>単語(1行に1語。意味は省けます)<textarea data-add="text" spellcheck="false" autocapitalize="off" placeholder="abandon&#10;take off, 離陸する">${esc(add.text)}</textarea></label>
-  <button class="go" data-act="addgo" ${busy ? 'disabled' : ''}>${busy === 'find' ? '単語を読み取っています…' : busy === 'words' ? `意味と例文を作っています… ${prog}` : cfg.key ? '意味と例文を作って保存' : '保存'}</button>
+  <button class="go" data-act="addgo" ${busy ? 'disabled' : ''}>${addState() ?? (cfg.key ? '意味と例文を作って保存' : '保存')}</button>
   <p class="sub"><span id="wn">${W.parseLines(add.text).length}</span>語。${cfg.key ? '1回に200語まで作り、残りは欄に残します。' : 'APIキーがないため、意味も書いた行だけを保存します。PDF・文章・URLの読み取りには、「設定」でAPIキーの登録が要ります。'}${w ? 'このまま画面を開いておいてください。' : ''}</p>
-  <p><button data-act="go" data-v="photo">写真から取り込む</button></p>
+  <p><button data-act="go" data-v="sets">写真を撮って追加する</button></p>
   <p class="sub">PDF・文章・URLの内容はClaudeへ送り、選んだ単語だけを自分の記録に残します。元のファイルや本文は残しません。今月のAI利用 約${spent().toFixed(2)}ドル / 上限${cfg.limit}ドル</p>`;
 }
 const moreView = () => `<h1>その他</h1>${MORE.map(([v, t, s]) => `<button class="opt" data-act="go" data-v="${v}"><span><b>${t}</b><br><span class="sub">${s}</span></span></button>`).join('')}`;
@@ -474,7 +492,7 @@ function render() {
   if (away) { app.innerHTML = '<h1>別のタブで開いています</h1><p>記録が重ならないよう、このタブは止めました。</p><button class="go" data-act="reload">このタブで続ける</button>'; $('#nav').innerHTML = ''; return; }
   const full = sess || count != null; document.body.classList.toggle('busy', !!full);
   const y = scrollY; app.innerHTML = count != null ? countdown() : sess ? session() : { home, record: record_, photo: photoView, sets: setsView, videos: videoView, dict: dictView, settings, words: wordsView, add: addView, more: moreView }[view](); scrollTo(0, y);
-  $('#nav').innerHTML = full ? '' : TABS.map(([v, t]) => `<button data-act="go" data-v="${v}" ${v === (view === 'add' ? 'words' : MORE.some(x => x[0] === view) ? 'more' : view) ? 'aria-current="page"' : ''}>${t}</button>`).join('');
+  $('#nav').innerHTML = full ? '' : TABS.map(([v, t]) => `<button data-act="go" data-v="${v}" ${v === (view === 'add' ? 'sets' : MORE.some(x => x[0] === view) ? 'more' : view) ? 'aria-current="page"' : ''}>${t}</button>`).join('');
 }
 function go(v) { view = v; if (v === 'dict') Dict.load(text).then(() => view === 'dict' && !sess && render()); if (v === 'record') viewer = cfg.who; render(); scrollTo(0, 0); }
 
@@ -502,6 +520,9 @@ const act = {
   point: (v, el) => { const n = $(`#pt-${v}`).value; if (n === '' || !(+n >= 0 && +n <= 100)) return toast('0から100までの点数を入れてください'); act.self(v, { dataset: { s: Math.round(+n) } }); },
   make: createSet, weak: v => start([{ m: 'weak:' + v }], null), solve: v => start([{ m: 'set:' + v }], false), plan: v => { if (cfg.turns.length >= 6) return toast('ターンは6つまでです。先に1つ外してください'); cfg.turns.push({ m: 'set:' + v }); save(); toast('今日のターンに足しました'); },
   delset: v => { if (!twice('del' + v, '削除するなら、もう一度押してください')) return; log({ k: 'setdel', ref: v }); cfg.turns = cfg.turns.filter(t => t.m !== 'set:' + v && !(t.m.startsWith('src:') && !sets().some(s => s.from && 'src:' + s.src === t.m))); if (!cfg.turns.length) cfg.turns = [{ m: 'vocab:2' }]; save(); render(); doSync(); },
+  addshots: () => addShots_(), addedok: () => { added = null; render(); },
+  addedturn(v) { const m = 'src:' + v; if (cfg.turns.some(t => t.m === m)) toast('毎日のトレーニングに、もう入っています'); else { if (cfg.turns.length >= 6) return toast('ターンは6つまでです。「今日」で1つ外してください'); cfg.turns.push({ m }); save(); toast('毎日のトレーニングに1ターン足しました'); } added = null; render(); },
+  addednow: v => { added = null; start([{ m: 'src:' + v }], false); },
   addgo: () => addWords(), addurl: () => addUrl(), fillwords: () => fillWords(),
   wopen: v => { openW = openW === v ? '' : v; editW = false; render(); }, wedit: () => { editW = !editW; render(); }, wmore: () => { wmax += 100; render(); }, wclear: () => { wf = { sort: wf.sort }; render(); },
   wsave(v) { const g = id => $('#' + id).value.trim(); if (!g('eja')) return toast('意味を入れてください'); log({ k: 'word', w: v, ja: g('eja'), ex: g('eex'), exja: g('eexja'), ...(g('elv') && { level: +g('elv') }) }); editW = false; render(); toast('直しました'); doSync(); },

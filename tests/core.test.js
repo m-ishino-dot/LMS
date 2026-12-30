@@ -228,3 +228,7 @@ test('AI: 語の対応づけ、URLの読み取りの続き、費用の合算', a
   assert.equal(n, 2); assert.equal(u.words.length, 1); assert.ok(Math.abs(u.cost - 0.006) < 1e-9);
   await assert.rejects(AI.findWords('k', { text: 'a'.repeat(60001) }), /長すぎます/);
 });
+test('ボクタン: 学習しただけの内蔵の語も、学習した日に入る', () => {
+  const own = ['adapt', 'zero'].map(word => ({ id: 'v:' + word, type: 'vocab', word, ja: 'x', level: 1 })), c = W.catalog(own, [{ k: 'seen', ids: ['v:adapt'], d: '2027-01-01' }, A('v:adapt', '2027-01-03', false)]);
+  assert.deepEqual(c.map(x => [x.key, x.d, x.state]), [['adapt', '2027-01-01', 'miss']]);
+});
