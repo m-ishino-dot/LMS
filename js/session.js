@@ -5,8 +5,8 @@ const GAP = 20e3; // これ以上更新が途切れたら、画面が閉じて�
 export function createSession({ id, now, turns, min, review }) {
   const steps = [];
   if (review?.length) steps.push({ p: 'review', turn: -1, ms: min.review * 6e4 });
-  turns.forEach((_, i) => {
-    steps.push({ p: 'study', turn: i, ms: min.study * 6e4 }, { p: 'test', turn: i, ms: min.test * 6e4 }, { p: 'reflect', turn: i, ms: min.reflect * 6e4 });
+  turns.forEach((t, i) => { // plan: 教材ごとに決めた時間(応用問題など)
+    steps.push({ p: 'study', turn: i, ms: (t.plan?.study ?? min.study) * 6e4 }, { p: 'test', turn: i, ms: (t.plan?.test ?? min.test) * 6e4 }, { p: 'reflect', turn: i, ms: min.reflect * 6e4 });
     if (i < turns.length - 1) steps.push({ p: 'rest', turn: i, ms: min.rest * 6e4 });
   });
   return { id, turns, steps, i: 0, start: now, tick: now, review: review ?? [], quiz: null, misses: [] };
@@ -25,7 +25,7 @@ export function tick(s, now) {
   s.tick = now;
   return current(s).p !== 'done' && remaining(s, now) === 0;
 }
-export const totalMinutes = (n, m) => n * (m.study + m.test + m.reflect) + (n - 1) * m.rest;
+export const totalMinutes = (n, m, plans = []) => n * (m.study + m.test + m.reflect) + (n - 1) * m.rest + plans.reduce((a, p) => a + (p ? p.study + p.test - m.study - m.test : 0), 0);
 
 // 予定時刻から10分以内なら起動対象。同じ予定は1日1回だけ。
 export function dueSchedule(list, fired, now) {
