@@ -29,8 +29,9 @@ export function pickWords(words, levels, scope) {
 }
 // 内蔵の項目と、AIで取得して記録に残した項目(k:'dict')をまとめる。品詞が違うときは同じ項目とみなさない
 export function finder(builtin, events) {
-  const by = new Map([...builtin, ...events.filter(e => e.k === 'dict').map(e => ({ ...e, ai: true }))].map(u => [keyOf(u.word, u.pos), u]));
-  return w => by.get(keyOf(w.word, w.pos));
+  const list = [...events.filter(e => e.k === 'dict').map(e => ({ ...e, ai: true })), ...builtin], by = new Map(list.map(u => [keyOf(u.word, u.pos), u])), any = new Map(list.map(u => [same(u.word), u]));
+  // 取り込んだ語などで品詞がわからないときは、つづりだけで探す
+  return w => by.get(keyOf(w.word, w.pos)) ?? (!w.pos || w.pos === 'other' ? any.get(same(w.word)) : by.get(keyOf(w.word, 'other')));
 }
 // AIの回答から、頼んだ語で、その語を実際に含む組み合わせだけを残す
 export function cleanUsage(raw, asked) {
