@@ -69,7 +69,7 @@ export function resultView(d, e, { freeCard, wordOf, back = true }) {
     const more = `<details><summary>ほかの選択肢</summary>${Object.entries(b.wrong).filter(([c]) => c !== g).map(([c, y]) => `<p><b class="en">${esc(c)}</b>　${esc(y)}</p>`).join('')}</details>`;
     return `<section class="turn"><p><b class="${ok ? 'maru' : 'batsu'}">(${i + 1}) ${ok ? '正解' : '不正解'}</b>　<b class="en">${esc(b.answer)}</b>　${esc(b.ja)}</p>
     ${ok ? '' : `<p>${g ? `あなたの答え <b class="en">${esc(g)}</b>：${esc(b.wrong[g])}` : '答えを選んでいません。'}</p>`}<p>${ok ? '' : '<b>正解の根拠</b>　'}${esc(b.explain)}</p>${!ok && w?.ex ? `<p class="sub"><span class="en">${esc(w.ex)}</span><br>${esc(w.exja)}</p>` : ''}<p class="sub">辞書で確かめる　${refs(b.word)}</p>${more}</section>`; }).join('')}
-  <h2>問2　下線部和訳</h2>${d.lines.map((l, i) => `<h3>(${LABEL[i]}) <span class="en">${esc(l.text)}</span></h3>${e.frees[i] ? freeCard(e.frees[i]) : `<p>答えを書いていません。</p><p><b>訳例</b>　${esc(l.answer)}</p>`}<p class="sub"><b>訳の要点</b>　${esc(l.explain)}</p>`).join('')}
+  <h2>問2　下線部和訳</h2>${d.lines.map((l, i) => `<h3>(${LABEL[i]}) <span class="en">${esc(l.text)}</span></h3>${e.frees[i] ? freeCard(e.frees[i]).replace(/^<details (open)?>/, '<details open>') : `<p>答えを書いていません。</p><p><b>訳例</b>　${esc(l.answer)}</p>`}<p class="sub"><b>訳の要点</b>　${esc(l.explain)}</p>`).join('')}
   <details><summary>全訳</summary><p>${esc(d.ja)}</p></details>
   <p class="sub">英文と解説はAI(Claude)の自作です。おかしいと思ったら、辞書や教材で確かめてください。</p>
   ${back ? '<button class="go" data-act="bquit">実戦の最初に戻る</button>' : ''}`;
