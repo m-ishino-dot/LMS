@@ -101,3 +101,26 @@ ${text}
 </student_data>`, GRADE, fetcher);
   return { ...data, score: Math.max(0, Math.min(100, data.score)), cost };
 }
+// 「実戦」: 覚えた単語を使った120語ほどの段落から、空所補充4問と下線部和訳2問を作る。確かめと位置決めは practice.js の cleanDrill
+const DRILL = obj({ title: str, theme: str, passage: str, ja: str,
+  blanks: { type: 'array', items: obj({ word: str, answer: str, ja: str, explain: str, wrong: { type: 'array', items: obj({ choice: str, why: str }) } }) },
+  lines: { type: 'array', items: obj({ text: str, answer: str, explain: str }) } });
+export async function makeDrill(key, { words, topic, recent, goal }, clean, fetcher) {
+  const { data, cost } = await call(key, SONNET, `あなたは日本の大学入試の英語の出題者です。${TEACHER}
+英文は、すべてあなたの自作とします。辞書の例文、入試・検定の過去問、市販教材の文は写しません。
+語の使い方は、学習者用の英英辞典や英和中辞典が示す文型と、よくある組み合わせ(コロケーション)に従い、英語の新聞や雑誌にあっても不自然でない文にします。
+内容は現実にある場面や、広く知られた事実だけにします。架空の調査・統計・人物の発言は作りません。確信のない年号や数値は書きません。`,
+  `次の手順で1題作ってください。
+1. passage: 1つの主張か出来事を、論理のつながりがわかるように述べる1段落の英文。110〜130語。下の語句から、題材に自然に合う4語を選んで使う。無理に多く使わない。それ以外の語は英検2級(高校卒業程度)で読める範囲に抑える。空所や下線の印は付けず、完成した英文をそのまま書く。
+2. blanks: 選んだ4語の空所補充。word は下の語句のつづりのまま、answer は passage の中の形(活用形を含む)で、passage に1回だけ出る。wrong は誤答3つで、answer と品詞・活用形をそろえる。前後の語法か文脈を読めば、正解が1つに決まるようにする。文法的にも意味的にも入りうる語は誤答にしない。ja は passage での意味。explain は正解の根拠(語法・組み合わせ・文脈の手がかり)。why は「その語の意味。ここで合わない理由」の形で1〜2文。
+3. lines: 下線部和訳2問。text は passage から一字一句そのまま抜き出した1文か節(8〜22語)で、大学入試で問われる構文(関係詞、比較、強調、無生物主語、形式主語など)を含み、空所の語を含まない。answer は自然な和訳、explain は採点の要点を①②③で書く。
+4. ja: passage の全訳。title は英語、theme は日本語で、それぞれ短い題名。
+出力前に、空所を自分で解き直し、誤答が1つも入らないことと、text が passage と完全に一致することを確かめてください。
+<student_data>
+使える語句: ${words.map(w => `${w.word}(${w.ja})`).join(' / ')}
+題材の分野: ${topic}
+最近使った題名(避ける): ${recent.join(' / ') || 'なし'}
+目標: ${goal || '未設定'}
+</student_data>`, DRILL, fetcher);
+  try { return { drill: clean({ ...data, blanks: data.blanks.map(b => ({ ...b, wrong: Object.fromEntries(b.wrong.map(w => [w.choice.trim(), w.why.trim()])) })) }), cost }; } catch (e) { e.cost = cost; throw e; }
+}

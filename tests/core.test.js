@@ -173,3 +173,35 @@ test('例文の問題: 単語の位置と、1回5問の上限', () => {
 });
 test('学習0分のまとめテストは、テストから始まる', () => assert.deepEqual(createSession({ id: 'w', now: 0, turns: [{ m: 'weak', plan: finalPlan(7) }], min }).steps.map(x => x.p), ['test', 'reflect']));
 test('総括テスト: 7分と10分の問題数', () => { assert.deepEqual([finalPlan(7).count, finalPlan(10).count], [46, 70]); assert.equal(Q.exampleIds(vocab.slice(0, 46), 10).size, 10); });
+
+import * as P from '../js/practice.js'; import { makeDrill } from '../js/ai.js';
+const drills = JSON.parse(fs.readFileSync(new URL('../content/practice.json', import.meta.url)));
+test('実戦の内蔵問題: 長さ、空所と下線の位置、全誤答に理由がある', () => {
+  assert.equal(new Set(drills.map(d => d.id)).size, drills.length);
+  for (const d of drills) {
+    const n = d.passage.split(/\s+/).length; assert.ok(n >= 110 && n <= 135, `${d.id} ${n}`);
+    const c = P.cleanDrill(d); assert.deepEqual(c.blanks, d.blanks, d.id); assert.deepEqual(c.lines, d.lines, d.id); assert.equal(c.blanks.length, 4); assert.equal(c.lines.length, 2);
+    for (const b of d.blanks) assert.ok(vocab.some(v => v.word === b.word && v.level <= 2), b.word);
+    const h = P.passageHtml(d, [null, null, null, null]); for (const b of d.blanks) assert.equal(P.place(h.replace(/<[^>]+>/g, ' '), b.answer), -1, `${d.id} ${b.answer}`); // 答えが本文に残らない
+  }
+});
+test('実戦: 使えない問題を除き、足りなければ作り直しを求める', () => {
+  const d = structuredClone(drills[0]), [a, b, c, e] = d.blanks;
+  assert.equal(P.cleanDrill({ ...d, blanks: [{ ...a, answer: 'the' }, e, b, c] }).blanks.map(x => x.word).join(), [b, c, e].map(x => x.word).join());
+  assert.throws(() => P.cleanDrill({ ...d, blanks: [{ ...a, wrong: { x: '', y: 'y', z: 'z' } }, b] }), /もう一度/);
+  assert.throws(() => P.cleanDrill({ ...d, lines: [{ ...d.lines[0], text: 'not in the passage' }] }), /もう一度/);
+  assert.throws(() => P.cleanDrill({ ...d, lines: [{ ...d.lines[0], text: d.passage.split('. ')[3] }] }), /もう一度/); // 空所を含む下線
+});
+test('実戦: 覚えた単語が20語になるまでは英検2級レベルの語で補う', () => {
+  const w = (n, state, p) => Array.from({ length: n }, (_, i) => ({ word: p + i, ja: 'x', state })), base = vocab.filter(v => v.level <= 2);
+  const few = P.candidates([...w(3, 'kept', 'k'), ...w(5, 'new', 'n')], base); assert.equal(few.length, 10); assert.equal(few.filter(x => /^k\d/.test(x.word)).length, 3); assert.ok(!few.some(x => /^n\d/.test(x.word)));
+  const many = P.candidates([...w(15, 'kept', 'k'), ...w(5, 'wait', 'w'), ...w(4, 'miss', 'm')], base, new Set(['k0'])); assert.equal(many.length, 10); assert.equal(many.filter(x => /^m\d/.test(x.word)).length, 2); assert.ok(many.every(x => /^[kwm]\d/.test(x.word) && x.word !== 'k0'));
+  assert.equal(P.nextDrill(drills, [{ pid: drills[0].id, t: 5 }]).id, drills[1].id); assert.equal(P.nextDrill(drills.slice(0, 2), [{ pid: drills[0].id, t: 5 }, { pid: drills[1].id, t: 9 }]).id, drills[0].id);
+});
+test('実戦: AIの応答を問題に直し、費用を返す', async () => {
+  const d = drills[0], raw = { ...d, blanks: d.blanks.map(b => ({ ...b, wrong: Object.entries(b.wrong).map(([choice, why]) => ({ choice, why })) })) }; let sent;
+  const f = data => async (u, o) => { sent = JSON.parse(o.body); return new Response(JSON.stringify({ stop_reason: 'end_turn', usage: { input_tokens: 1e3, output_tokens: 1e3 }, content: [{ type: 'text', text: JSON.stringify(data) }] })); };
+  const go = data => makeDrill('k', { words: [{ word: 'avoid', ja: '避ける' }], topic: '環境', recent: [], goal: '' }, P.cleanDrill, f(data));
+  const r = await go(raw); assert.deepEqual(r.drill.blanks, d.blanks); assert.ok(Math.abs(r.cost - 0.012) < 1e-9); assert.match(sent.messages[0].content, /avoid\(避ける\)/);
+  await assert.rejects(go({ ...raw, blanks: [] }), e => e.cost > 0);
+});
