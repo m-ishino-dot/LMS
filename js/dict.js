@@ -2,7 +2,7 @@
 // 定義と組み合わせは自作(content/usage.tsv)かAIの作成で、Oxford の文章は写さない。原典へはリンクで案内する。
 import { spot } from './quiz.js';
 
-export const PARTNERS = { n: '名詞と', v: '動詞と', a: '形容詞と', ad: '副詞と', prep: '前置詞・文の形' };
+export const PARTNERS = { n: '＋名詞', v: '＋動詞', a: '＋形容詞', ad: '＋副詞', prep: '＋前置詞・文の形' };
 export const POS = { v: '動詞', n: '名詞', a: '形容詞', ad: '副詞', other: '' };
 export const BATCH = 20; // 1回にAIへ頼む語数
 const LEVELS = ['A1', 'A2', 'B1'];
