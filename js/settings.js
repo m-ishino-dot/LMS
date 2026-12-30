@@ -15,6 +15,7 @@ export function unpack(code) {
   if (['1', '2'].includes(c.who)) out.who = c.who;
   if (num(c.limit, 1, 200)) out.limit = c.limit; if (num(c.nq, 5, 50)) out.nq = c.nq;
   if (c.min) out.min = Object.fromEntries(['study', 'test', 'reflect', 'rest', 'review'].filter(k => num(c.min[k], 1, 60)).map(k => [k, c.min[k]]));
+  if (c.photo && typeof c.photo === 'object') out.photo = Object.fromEntries(['vocab', 'grammar', 'reading', 'terms'].filter(k => num(c.photo[k]?.study, 1, 60) && num(c.photo[k]?.test, 1, 40)).map(k => [k, { study: c.photo[k].study, test: c.photo[k].test }]));
   if (Array.isArray(c.turns)) out.turns = c.turns.filter(t => typeof t?.m === 'string').slice(0, 6);
   if (Array.isArray(c.schedule)) out.schedule = c.schedule.filter(x => typeof x?.id === 'string' && /^\d\d:\d\d$/.test(x.time) && Array.isArray(x.days)).map(x => ({ id: x.id, time: x.time, days: x.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6) }));
   return out;

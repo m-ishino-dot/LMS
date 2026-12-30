@@ -23,7 +23,7 @@ export function parseWordList(text) {
   }).filter(Boolean);
 }
 export function setItems(set) {
-  return set.questions.map((q, i) => ({ ...q, id: `s:${set.id}:${i}`, unit: `set:${set.id}`, subject: set.subject, passage: set.passage, passageMode: set.passageMode, skill: q.skill && `${set.subject}：${q.skill}`, ...(set.each && { each: set.each }) }));
+  return set.questions.map((q, i) => ({ ...q, id: `s:${set.id}:${i}`, unit: `set:${set.id}`, subject: set.subject, passage: set.passage, passageMode: set.passageMode, skill: q.skill && `${set.subject}：${q.skill}`, ...(set.each && { each: set.each }), ...(set.photo === 'reading' && { book: true }) }));
 }
 
 // 講義動画の一覧。再生回数は確認できた値だけを持ち、多い順に並べる
@@ -46,7 +46,7 @@ const FORMS = { ej: '単語：意味', je: '単語：英語で思い出す', lis
 
 export function makeQuestion(item, pool, { rnd = Math.random, stage = 0, audio = true } = {}) {
   if (item.type !== 'vocab') {
-    const q = { item: item.id, kind: item.type, subject: item.subject, skill: item.skill || item.subject, q: item.q, passage: item.passage, passageMode: item.passageMode, answer: item.answer, explain: item.explain || '' };
+    const q = { item: item.id, kind: item.type, subject: item.subject, skill: item.skill || item.subject, q: item.q, passage: item.passage, passageMode: item.passageMode, answer: item.answer, explain: item.explain || '', ...(item.book && { book: true }) };
     if (item.type === 'choice') q.choices = shuffle(item.choices, rnd);
     return q;
   }

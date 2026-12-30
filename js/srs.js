@@ -20,10 +20,11 @@ export function step(prev, ok, day) {
   return { ...prev, stage, due: addDays(day, INTERVALS[stage]), last: day };
 }
 
+// book: 手元の本文がないと解けない問題。成績には数えるが、復習には出さない
 export function buildCards(events) {
   const cards = new Map();
   for (const e of events)
-    if (e.k === 'answer' && e.mode !== 'retry') cards.set(e.item, step(cards.get(e.item), e.ok, e.d));
+    if (e.k === 'answer' && e.mode !== 'retry' && e.mode !== 'book') cards.set(e.item, step(cards.get(e.item), e.ok, e.d));
   return cards;
 }
 

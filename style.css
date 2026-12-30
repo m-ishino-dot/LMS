@@ -36,3 +36,4 @@ details{border-top:1px solid var(--line);padding:8px 0}.turn details{border:0;pa
 .count{text-align:center;padding:40px 0}.count .clock{font-size:120px;color:var(--red)}
 .busy nav{display:none}.busy{padding-bottom:20px}
 .open{display:block;text-align:center;background:var(--fill);color:#fff;font-weight:700;text-decoration:none;border-radius:10px;padding:13px}
+.pick{border:1.5px dashed var(--red);border-radius:10px;padding:12px}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.shots img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px}.shots button{width:100%;margin-top:4px}
