@@ -21,6 +21,8 @@ export function plan(kind, { study, test } = {}, rates = []) {
   if (k.wordSec) p.quick = true;
   return p;
 }
+// 総括テスト(定着していない単語・熟語)。例文を10問入れ、1問15秒をあてる。残りの時間に、1問7.5秒の単語問題を入れる
+export const finalPlan = test => ({ study: 0, test, ex: 10, count: 10 + Math.floor((test * 60 - 150) / 7.5) });
 export function split(kind, study) {
   let left = study; const s = PHOTO[kind].steps;
   return s.map(([t, r], i) => { const m = i === s.length - 1 ? left : Math.min(left, Math.round(study * r)); left -= m; return [t, m]; }).filter(x => x[1] > 0);

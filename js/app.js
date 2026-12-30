@@ -1,5 +1,5 @@
 import * as St from './store.js'; import * as Q from './quiz.js'; import * as S from './session.js'; import * as Stat from './stats.js';
-import { dayOf, buildCards, cumulativeItems, planReview, reviewMinutes } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet, gradeFree, makePhotoSet } from './ai.js'; import { PHOTO, plan as photoPlan, split, shrink } from './photo.js';
+import { dayOf, buildCards, cumulativeItems, planReview, reviewMinutes } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet, gradeFree, makePhotoSet } from './ai.js'; import { PHOTO, plan as photoPlan, split, shrink, finalPlan } from './photo.js';
 import { pack, unpack, vault } from './settings.js';
 
 const $ = s => document.querySelector(s), app = $('#app');
@@ -21,7 +21,10 @@ const sizeOf = s => (s.words?.length ?? 0) + (s.questions?.length ?? 0);
 const inner = m => builtin.find(s => 'set:' + s.id === m);
 const isPhoto = m => m.startsWith('photo:'); // 写真から作っている途中のターン。できあがると set: に替わる
 const planFor = (kind, min) => photoPlan(kind, min, mine().filter(e => e.k === 'turn' && e.pk === kind && e.total).map(e => e.score / e.total));
-const planOf = m => { const p = m.startsWith('set:') && !inner(m) && sets().find(s => 'set:' + s.id === m && s.photo); return p ? planFor(p.photo, p.min) : inner(m)?.min; };
+// 総括テスト: 定着していない単語・熟語から無作為に出す。weak:7 と weak:10 は分
+const isWeak = m => m.startsWith('weak:');
+const unkept = () => { const by = new Set(items().map(x => x.id)); return Stat.unkept(mine(), dayOf(Date.now()), id => by.has(id)); };
+const planOf = m => { const p = m.startsWith('set:') && !inner(m) && sets().find(s => 'set:' + s.id === m && s.photo); return p ? planFor(p.photo, p.min) : isWeak(m) ? finalPlan(+m.slice(5)) : inner(m)?.min; };
 const isAi = m => m.startsWith('ai:'), kindOf = m => KINDS[m.slice(3)];
 const items = () => [...base, ...sets().flatMap(setPool), ...(sess?.turns ?? []).filter(t => isAi(t.m)).map(t => Q.recallItem(t, kindOf(t.m).subject)), ...(sess?.turns ?? []).filter(t => isPhoto(t.m)).map(recallPhoto)];
 const recallPhoto = t => Q.recallItem(t, PHOTO[t.plan.kind].subject || '用語');
@@ -33,6 +36,7 @@ function materials() {
     ['英文法', [['grammar:auto', '英文法 おまかせ'], ...topics.map(t => [`grammar:${t.id}`, `英文法 ${t.title}`])]],
     ...[...new Set(builtin.map(s => s.group))].map(g => [g, builtin.filter(s => s.group === g).map(s => [`set:${s.id}`, `${s.subject} ${s.title}`])]),
     ['動画・範囲に合わせてAIが出題', Object.entries(KINDS).map(([k, v]) => [`ai:${k}`, `動画のあと ${v.label}`])],
+    ['単語・熟語の総括', [7, 10].map(n => [`weak:${n}`, `総括テスト ${n}分`])],
     ['作った問題', sets().map(s => [`set:${s.id}`, `${s.subject} ${s.title}`])]];
 }
 const titleOf = m => materials().flatMap(g => g[1]).find(x => x[0] === m)?.[1] ?? '(削除された教材)';
@@ -65,14 +69,14 @@ function reviewPlan(missOnly = false) {
 // その日の最初のターンなら、前回できなかった項目の復習タイムを付ける
 const firstReview = () => { const d = dayOf(Date.now()); return mine().some(e => e.d === d && (e.k === 'turn' || e.k === 'review')) ? null : reviewPlan(true); };
 function start(turns, full = true) {
-  const r = (full ? reviewPlan() : firstReview()) ?? { ids: [], cum: [], min: 0 };
+  const r = (full === null ? null : full ? reviewPlan() : firstReview()) ?? { ids: [], cum: [], min: 0 };
   sess = S.createSession({ id: uid(), now: Date.now(), turns: structuredClone(turns).map(t => ({ ...t, plan: t.plan ?? planOf(t.m) })), min: { ...cfg.min, review: r.min }, review: r.ids });
   sess.cum = r.cum.length > 0; count = null; enter(); keepAwake();
 }
-function questions(ids, quick) { const pool = items(), by = new Map(pool.map(x => [x.id, x])), cards = buildCards(mine()); return ids.map(id => by.get(id)).filter(Boolean).map(x => Q.makeQuestion(x, pool, { stage: cards.get(x.id)?.stage ?? 0, audio: canSpeak, quick })); }
+function questions(ids, quick, ex10) { const pool = items(), by = new Map(pool.map(x => [x.id, x])), cards = buildCards(mine()); const own = ids.map(id => by.get(id)).filter(Boolean), ex = Q.exampleIds(own, ex10); return own.map(x => Q.makeQuestion(x, pool, { example: ex.has(x.id), stage: cards.get(x.id)?.stage ?? 0, audio: canSpeak, quick })); }
 // このターンで学ぶ項目を決める
 function fill(turn) {
-  turn.r = resolve(turn.m); const cards = buildCards(mine()); let own = isPhoto(turn.m) ? [recallPhoto(turn)] : isAi(turn.m) ? [Q.recallItem(turn, kindOf(turn.m).subject)] : items().filter(x => x.unit === turn.r);
+  turn.r = resolve(turn.m); const cards = buildCards(mine()); let own = isWeak(turn.m) ? unkept().slice(0, turn.plan.count).map(id => ({ id })) : isPhoto(turn.m) ? [recallPhoto(turn)] : isAi(turn.m) ? [Q.recallItem(turn, kindOf(turn.m).subject)] : items().filter(x => x.unit === turn.r);
   if (turn.r.startsWith('grammar:')) { const other = base.filter(x => x.unit.startsWith('grammar:') && x.unit !== turn.r && cards.has(x.id)); own = [...own, ...Q.pickItems(other, cards, Math.max(0, Math.min(10, cfg.nq) - own.length))]; }
   else own = [...own.filter(x => x.type !== 'vocab'), ...Q.pickItems(own.filter(x => x.type === 'vocab'), cards, turn.plan?.words ?? cfg.nq)];
   turn.ids = own.map(x => x.id); turn.title = isPhoto(turn.m) ? `写真 ${PHOTO[turn.plan.kind].label}` : isAi(turn.m) ? turn.video || titleOf(turn.m) : titleOf(turn.r);
@@ -81,8 +85,9 @@ function enter() {
   const c = S.current(sess), turn = sess.turns[c.turn];
   if (c.p === 'study') fill(turn);
   if (S.isQuiz(sess)) {
+    if (c.p === 'test' && !turn.ids) fill(turn); // 学習の段階がないまとめテスト
     const ids = c.p === 'review' ? sess.review : turn.ids, isSet = c.p === 'test' && (inner(turn.m) || (turn.plan?.kind && turn.plan.kind !== 'vocab') || items().find(x => x.id === ids[0])?.passage); // 長文と内蔵の応用問題は並び順のまま出す
-    sess.quiz = { qs: questions(isSet ? ids : Q.shuffle(ids), c.p === 'test' && turn.plan?.quick), i: 0, ok: 0, n: 0 };
+    sess.quiz = { qs: questions(isSet ? ids : Q.shuffle(ids), c.p === 'test' && turn.plan?.quick, c.p === 'test' ? turn.plan?.ex : undefined), i: 0, ok: 0, n: 0 };
     if (!sess.quiz.qs.length) return finishQuiz();
   }
   if (c.p === 'reflect') sess.retry = null;
@@ -109,7 +114,7 @@ function answer(given) {
   if (z.i >= z.qs.length) finishQuiz(); else render();
 }
 function record(q, given, timeout) {
-  const mode = S.current(sess).p === 'review' ? 'review' : q.book ? 'book' : 'test', ok = Q.grade(q, given), z = sess.quiz;
+  const c = S.current(sess), mode = c.p === 'review' || isWeak(sess.turns[c.turn]?.m ?? '') ? 'review' : q.book ? 'book' : 'test', ok = Q.grade(q, given), z = sess.quiz;
   if (ok === null) { if (given?.trim()) sess.misses.push({ q, free: log({ k: 'free', item: q.item, skill: q.skill, subject: q.subject, q: q.q, answer: q.answer, explain: q.explain, text: given.trim() }).id }); return; }
   z.n++; if (ok) z.ok++; else sess.misses.push({ q, given });
   log({ k: 'answer', item: q.item, skill: q.skill, subject: q.subject, ok, mode, sid: sess.id, ...(!ok && given && { given }), ...(timeout && { timeout }) });
@@ -120,7 +125,7 @@ function finishQuiz() {
   if (c.p === 'test') { // 時間切れの問題は「まだできない」として翌日の復習にまわす
     for (; z.i < z.qs.length; z.i++) record(z.qs[z.i], '', true);
     const t = sess.turns[c.turn]; Object.assign(t, { score: z.ok, total: z.n });
-    log({ k: 'turn', sid: sess.id, mat: t.r, title: t.title, video: isAi(t.m) || isPhoto(t.m) ? '' : t.video || '', vid: t.vid || '', min: t.min ?? t.plan?.study ?? cfg.min.study, score: z.ok, total: z.n, ...(t.plan?.kind && { pk: t.plan.kind }) }); doSync();
+    if (z.qs.length) log({ k: 'turn', sid: sess.id, mat: t.r, title: t.title, video: isAi(t.m) || isPhoto(t.m) ? '' : t.video || '', vid: t.vid || '', min: t.plan?.study === 0 ? 0 : t.min ?? t.plan?.study ?? cfg.min.study, score: z.ok, total: z.n, ...(t.plan?.kind && { pk: t.plan.kind }) }); doSync();
   } else { log({ k: 'review', cum: sess.cum, score: z.ok, total: z.n }); sess.reviewed = { score: z.ok, total: z.n }; }
   S.next(sess, Date.now()); chime(); enter();
 }
@@ -194,6 +199,7 @@ function home() {
   <p><button data-act="go" data-v="photo" style="width:100%">教材の写真から暗記テストを作る</button></p>
   <p class="sub">${nx ? `自動開始: ${esc(nx)}` : '開始時刻は「設定」で決められます。'}</p>
   ${cfg.repo && cfg.token ? '' : '<p class="sub">この画面には、記録の保存先がまだ設定されていません。設定したことがあるなら、「設定」の「設定のひかえ」で戻せます。</p>'}
+  ${wordHero(mine())}
   <h2>ターンの中身</h2>${cfg.turns.map((t, i) => `<section class="turn"><div class="row"><b class="fix">${i + 1}</b><select data-turn="${i}" data-f="m" aria-label="ターン${i + 1}の教材">${opts(t.m)}</select>${n > 1 ? `<button class="fix" data-act="delturn" data-v="${i}" aria-label="ターン${i + 1}を外す">外す</button>` : ''}</div>
   <details ${t.video || t.url ? 'open' : ''}><summary>先に動画で学ぶ${t.video ? `：${esc(t.video)}` : ''}</summary><label>講座名(スタディサプリ、YouTubeなど)<input data-turn="${i}" data-f="video" value="${esc(t.video)}" placeholder="例: 高3 スタンダード英文法 第5講"></label><label>動画のURL<input type="url" data-turn="${i}" data-f="url" value="${esc(t.url)}" placeholder="https://"></label></details></section>`).join('')}
   ${n < 6 ? '<p><button data-act="addturn">ターンを追加</button></p>' : ''}
@@ -229,7 +235,7 @@ function photoView() {
   <label>教材の種類<select id="pkind">${Object.entries(PHOTO).map(([v, x]) => `<option value="${v}" ${v === photoKind ? 'selected' : ''}>${x.label}</option>`).join('')}</select></label>
   ${shotPicker()}
   <div class="row"><label>暗記(分)<input type="number" inputmode="numeric" data-ptime="study" min="3" max="60" value="${p.study}"></label><label>テスト(分)<input type="number" inputmode="numeric" data-ptime="test" min="2" max="40" value="${p.test}"></label></div>
-  ${goalBox(p)}<p class="sub">${k.fixed ? `20分で50語の割合です。テストは意味の4択で全部出し、時間内に答えられなかった語は翌日の復習に回ります。1枚で${p.goal}語に足りないときは、続きのページも撮ってください。` : `${p.words ? `語句を憶える時間1分につき1${k.unit}で計算し、テスト時間に収まる量にしています。` : 'テスト時間に収まる量にしています。'}同じ種類を3回終えると、正答率に合わせて増減します。`}</p>
+  ${goalBox(p)}<p class="sub">${k.fixed ? `20分で50語の割合です。テストは4択で全部出し、そのうち5問ほどは例文や構文の中で問います。時間内に答えられなかった語は翌日の復習に回ります。1枚で${p.goal}語に足りないときは、続きのページも撮ってください。` : `${p.words ? `語句を憶える時間1分につき1${k.unit}で計算し、テスト時間に収まる量にしています。` : 'テスト時間に収まる量にしています。'}同じ種類を3回終えると、正答率に合わせて増減します。`}</p>
   <button class="go" data-act="pstart" ${shots.length ? '' : 'disabled'}>${p.study}分の暗記を始める</button>
   ${rv?.ids.length ? `<p>今日の最初のターンなので、暗記の前に復習タイムが入ります。前回できなかった${rv.ids.length}問、${rv.min}分です。</p>` : ''}
   ${cfg.key ? '' : '<p>使うには「設定」でClaudeのAPIキーを登録してください。</p>'}
@@ -243,7 +249,7 @@ function studyBody(t) {
   const url = /^https:\/\//.test(t.url ?? '') ? t.url : '';
   const vid = t.video || url ? `<p><b>${esc(t.video || '動画')}</b>を見て学びます。別の画面に移っても、時間は進み続けます。</p>${url ? `<p><a class="open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">動画を開く</a></p>` : ''}` : '';
   if (t.plan?.kind) return photoStudy(t, own);
-  if (own[0]?.type === 'vocab') return `${vid}<p>この${own.length}語をテストします。意味を隠して、言えるか確かめましょう。</p><button data-act="hide">${hideJa ? '意味を全部見せる' : '意味を隠す'}</button><div class="${hideJa ? 'hide' : ''}">${own.map(w => `<div class="word"><div><b class="en">${esc(w.word)}</b><br><span class="ja" data-act="peek">${esc(w.ja)}</span>${w.ex ? `<br><span class="en">${esc(w.ex)}</span><br><span class="ja sub" data-act="peek">${esc(w.exja)}</span>` : ''}</div>${say(w.word)}</div>`).join('')}</div>`;
+  if (own[0]?.type === 'vocab') return `${vid}<p>この${own.length}語をテストします。例文の問題も混ざります。意味を隠して、言えるか確かめましょう。</p><button data-act="hide">${hideJa ? '意味を全部見せる' : '意味を隠す'}</button><div class="${hideJa ? 'hide' : ''}">${own.map(w => `<div class="word"><div><b class="en">${esc(w.word)}</b><br><span class="ja" data-act="peek">${esc(w.ja)}</span>${w.ex ? `<br><span class="en">${esc(w.ex)}</span><br><span class="ja sub" data-act="peek">${esc(w.exja)}</span>` : ''}</div>${say(w.word)}</div>`).join('')}</div>`;
   const tp = topics.find(x => 'grammar:' + x.id === t.r);
   if (tp) return `${vid}<h2>${esc(tp.title)}の要点</h2><p>${esc(tp.lesson)}</p><p class="sub">要点を読んだら、手持ちの参考書や動画で同じ単元を進めてください。テストでは、以前に解いた他の単元も混ざります。</p>`;
   if (isAi(t.m)) return `${vid || '<p>手持ちの教材で学びます。</p>'}<h2>このあとのテスト</h2><p>${busy === 'prep' ? '動画のテーマに合わせて、AIが問題を作っています。そのまま見ていてください。' : own[0].unit !== 'recall' ? `AIが作った${own.length}問を用意しました。` : '学んだ要点を3つ、何も見ずに書き出すテストをします。'}</p><p class="sub">見ながら、大事だと思ったことをノートに3つ書きましょう。</p>`;
@@ -268,26 +274,35 @@ function session() {
   return `<div class="band"><div class="row"><div><b>${S.LABEL[c.p]}</b>${c.turn >= 0 ? `　<span style="white-space:nowrap">ターン${c.turn + 1}/${sess.turns.length}</span>` : ''}<br>${c.p === 'study' ? esc(t.title) : ''}</div><div class="clock fix" id="clock" role="timer">${mmss(S.remaining(sess, now))}</div></div><div class="sheet ${c.p === 'study' ? 'big' : ''}" id="sheet" aria-hidden="true">${sheet(c.ms, now - sess.start)}</div><div class="steps" aria-hidden="true">${w}</div></div>${body}
   <p class="row"><button class="link" data-act="skip">${S.isQuiz(sess) ? 'ここで終えて採点する' : '次へ進む'}</button><button class="link" data-act="quit">中断して終える</button></p>`;
 }
-const KEPT = [['kept', '定着', 'var(--ink)'], ['wait', 'これから確認', 'var(--line)'], ['miss', 'できなかった', 'var(--red)']];
+const KEPT = [['kept', '定着', 'var(--kept)'], ['wait', 'これから確認', 'var(--line)'], ['miss', 'できなかった', 'var(--miss)']];
 const keptBar = r => `<div class="kept" role="img" aria-label="${KEPT.map(([k, t]) => `${t}${r[k]}`).join('、')}">${KEPT.filter(([k]) => r[k]).map(([k, t, c]) => `<i style="flex:${r[k]};background:${c}" title="${t} ${r[k]}"></i>`).join('')}</div>`;
-function retentionView(ev, by) {
-  const rows = Stat.retention(ev, id => by.get(id)?.unit), names = new Map(materials().flatMap(g => g[1])), all = { kept: 0, wait: 0, miss: 0, n: 0 };
-  rows.forEach(r => Object.keys(all).forEach(k => all[k] += r[k]));
-  const row = r => `<div class="keptrow"><div class="row"><span>${esc(names.get(r.unit) ?? 'その他')}<br><span class="sub">${r.d.slice(5).replace('-', '/')}　全${r.n}項目</span></span><b class="fix">${Math.round(r.rate * 100)}%</b></div>${keptBar(r)}<p class="sub">${KEPT.map(([k, t]) => `${t} ${r[k]}`).join('　')}</p></div>`;
-  return `<h2>定着率</h2>${rows.length ? `<p class="sub">テストに出た項目のうち、翌日以降の復習で正解できた割合です。日付は、最後に新しい項目を学んだ日です。</p>
-  <div class="figs"><div><b>${Math.round(all.kept / all.n * 100)}<small>%</small></b>全体(${all.n}項目のうち${all.kept})</div></div>
-  <p class="legend">${KEPT.map(([, t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</p>${rows.slice(0, 8).map(row).join('')}${rows.length > 8 ? `<details><summary>ほかの${rows.length - 8}教材</summary>${rows.slice(8).map(row).join('')}</details>` : ''}` : '<p>テストを受けると、教材ごとの定着率が出ます。</p>'}`;
+const knownOnly = ev => { const by = new Set(items().map(x => x.id)); return ev.filter(e => e.k === 'answer' && by.has(e.item)); };
+// 取り組んだ単語・熟語の全体。同じ語が複数の教材にあれば1語と数える
+function wordHero(ev, own = true) {
+  const [r] = Stat.retention(knownOnly(ev), () => 'all', Stat.wordOf); if (!r) return '';
+  const left = r.n - r.kept;
+  return `<section class="hero"><h2>単語・熟語の定着</h2><div class="row"><span><b class="big">${r.kept}</b> / ${r.n}語</span><b class="big fix">${Math.round(r.rate * 100)}<small>%</small></b></div>${keptBar(r)}<p class="sub">${legend(r)}</p>${own && left ? `<h2>総括テスト</h2><p class="sub">定着していない${left}語から、無作為に出題します。例文の問題を10問まで含みます。</p><div class="row">${[7, 10].map(n => `<button data-act="weak" data-v="${n}">${n}分・${Math.min(left, finalPlan(n).count)}問</button>`).join('')}</div>` : ''}</section>`;
+}
+const legend = r => `<span class="legend">${KEPT.map(([k, t, c]) => `<span><i style="background:${c}"></i>${t} ${r[k]}</span>`).join('')}</span>`;
+function retentionView(ev) {
+  const by = new Map(items().map(x => [x.id, x])), names = new Map(materials().flatMap(g => g[1])), own = knownOnly(ev), md = d => d.slice(5).replace('-', '/');
+  const row = (name, r) => `<div class="keptrow"><div class="row"><span>${esc(name)}</span><b class="fix">${r.kept}/${r.n}語　${Math.round(r.rate * 100)}%</b></div>${keptBar(r)}<p class="sub">${KEPT.map(([k, t]) => `${t} ${r[k]}`).join('　')}</p></div>`;
+  const list = (rows, name) => `${rows.slice(0, 7).map(r => row(name(r), r)).join('')}${rows.length > 7 ? `<details><summary>ほかの${rows.length - 7}件</summary>${rows.slice(7).map(r => row(name(r), r)).join('')}</details>` : ''}`;
+  if (!own.some(e => Stat.wordOf(e.item))) return '<h2>単語・熟語の定着</h2><p>単語のテストを受けると、定着率が出ます。</p>';
+  return `${wordHero(ev, viewer === cfg.who)}<p class="sub">「定着」は、初めてテストした日の翌日以降に、いちばん新しい解答が正解だった語です。</p>
+  <h2>日ごとの定着率</h2><p class="sub">その日に初めてテストした語が、いまどれだけ定着しているかです。</p>${list(Stat.retention(own, (id, x) => x.first, Stat.wordOf), r => md(r.unit))}
+  <h2>教材ごとの定着率</h2>${list(Stat.retention(own, id => by.get(id)?.unit), r => names.get(r.unit) ?? 'その他')}`;
 }
 function record_() {
   const ev = mine(viewer), today = dayOf(Date.now()), d = Stat.daily(ev, today), max = Math.max(60, ...d.map(x => x.min)), by = new Map(items().map(x => [x.id, x]));
   const turns = ev.filter(e => e.k === 'turn'), wk = d.slice(-7).reduce((a, x) => a + x.min, 0), sk = Stat.skills(ev), hard = Stat.hardest(ev).map(h => [by.get(h.id), h]).filter(x => x[0]);
   const frees = ev.filter(e => e.k === 'free').slice(-10).reverse();
   return `<div class="row">${['1', '2'].map(w => `<button data-act="viewer" data-v="${w}" ${w === viewer ? 'class="go"' : ''} aria-pressed="${w === viewer}">${esc(nameOf(w))}</button>`).join('')}</div>
+  ${retentionView(ev)}
   <h2>助言</h2>${Stat.advice(ev, Date.now()).map(a => `<p>${esc(a)}</p>`).join('')}
   <div class="figs"><div><b>${Stat.streak(ev, today)}<small>日</small></b>連続</div><div><b>${wk}<small>分</small></b>この7日の学習</div><div><b>${turns.length}</b>通算ターン</div></div>
   <h2>この14日の学習時間(分)</h2><div class="days">${d.map(x => `<div>${x.min || ''}<i style="height:${x.min / max * 70}px"></i>${+x.d.slice(8)}</div>`).join('')}</div>
-  ${retentionView(ev, by)}
-  <h2>分野別の正答率</h2><p class="sub">直近30問で計算し、弱い順に並べています。</p>${sk.length ? sk.map(s => `<div class="bar">${esc(s.skill)}<span>${Math.round(s.rate * 100)}%(${s.ok}/${s.n})</span><i style="--f:${s.rate * 100}%;${s.n >= 5 && s.rate < 0.75 ? '--c:var(--red)' : ''}"></i></div>`).join('') : '<p>まだ記録がありません。</p>'}
+  <h2>分野別の正答率</h2><p class="sub">直近30問で計算し、弱い順に並べています。</p>${sk.length ? sk.map(s => `<div class="bar">${esc(s.skill)}<span>${Math.round(s.rate * 100)}%(${s.ok}/${s.n})</span><i style="--f:${s.rate * 100}%;${s.n >= 5 && s.rate < 0.75 ? '--c:var(--miss)' : ''}"></i></div>`).join('') : '<p>まだ記録がありません。</p>'}
   ${hard.length ? `<h2>くり返し間違えている項目</h2>${hard.map(([x, h]) => `<div class="word"><div><b>${esc(x.word ?? x.q)}</b>　${esc(x.ja ?? x.answer)}</div><span class="fix">${h.lapses}回</span></div>`).join('')}` : ''}
   ${frees.length ? `<h2>記述の答案</h2>${frees.map(e => freeCard(e.id)).join('')}` : ''}
   <h2>最近のターン</h2>${turns.slice(-12).reverse().map(e => `<div class="turn row"><span>${e.d.slice(5).replace('-', '/')}　${esc(e.title)}${e.video ? `<br><span class="sub">${esc(e.video)}</span>` : ''}</span><b class="fix">${e.total ? `${e.score}/${e.total}` : '記述'}</b></div>`).join('') || '<p>まだ記録がありません。</p>'}`;
@@ -370,7 +385,7 @@ const act = {
   retrynext: () => { sess.retry.fb = null; if (!sess.retry.qs.length) { sess.retry = null; toast('全部できました'); } keep(); render(); },
   grade: gradeOne, self: (v, el) => { const e = all.find(x => x.id === v); log({ k: 'grade', ref: v, item: e.item, skill: e.skill, subject: e.subject, who: e.who, score: +el.dataset.s, by: 'self' }); render(); },
   point: (v, el) => { const n = $(`#pt-${v}`).value; if (n === '' || !(+n >= 0 && +n <= 100)) return toast('0から100までの点数を入れてください'); act.self(v, { dataset: { s: Math.round(+n) } }); },
-  make: createSet, solve: v => start([{ m: 'set:' + v }], false), plan: v => { if (cfg.turns.length >= 6) return toast('ターンは6つまでです。先に1つ外してください'); cfg.turns.push({ m: 'set:' + v }); save(); toast('今日のターンに足しました'); },
+  make: createSet, weak: v => start([{ m: 'weak:' + v }], null), solve: v => start([{ m: 'set:' + v }], false), plan: v => { if (cfg.turns.length >= 6) return toast('ターンは6つまでです。先に1つ外してください'); cfg.turns.push({ m: 'set:' + v }); save(); toast('今日のターンに足しました'); },
   delset: v => { if (!twice('del' + v, '削除するなら、もう一度押してください')) return; log({ k: 'setdel', ref: v }); cfg.turns = cfg.turns.filter(t => t.m !== 'set:' + v); if (!cfg.turns.length) cfg.turns = [{ m: 'vocab:2' }]; save(); render(); doSync(); },
   addwords() { const w = Q.parseWordList($('#words').value); if (!w.length) return toast('「英語, 日本語」の形の行が見つかりません'); log({ k: 'set', set: { id: uid(), title: $('#wname').value.trim() || '単語帳', subject: '英語', words: w } }); toast(`${w.length}語を追加しました`); render(); doSync(); },
   addtime: () => { cfg.schedule.push({ id: uid(), time: '19:00', days: [0, 1, 2, 3, 4, 5, 6] }); save(); render(); }, deltime: v => { cfg.schedule.splice(v, 1); save(); render(); },

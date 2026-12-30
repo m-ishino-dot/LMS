@@ -1,8 +1,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { step, buildCards, dueItems, cumulativeItems, planReview, reviewMinutes, dayOf, addDays } from '../js/srs.js';
 import { createSession, current, next, tick, remaining, totalMinutes, dueSchedule } from '../js/session.js';
-import * as Q from '../js/quiz.js'; import { retention, weak, advice, streak, summaryMarkdown } from '../js/stats.js';
-import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, gradeFree, makePhotoSet, KINDS } from '../js/ai.js'; import { PHOTO, plan, split } from '../js/photo.js'; import { pack, unpack } from '../js/settings.js';
+import * as Q from '../js/quiz.js'; import { retention, unkept, wordOf, weak, advice, streak, summaryMarkdown } from '../js/stats.js';
+import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, gradeFree, makePhotoSet, KINDS } from '../js/ai.js'; import { PHOTO, plan, split, finalPlan } from '../js/photo.js'; import { pack, unpack } from '../js/settings.js';
 
 const A = (item, d, ok, mode = 'test', skill = 'x') => ({ id: item + d + mode + Math.random(), t: Date.parse(d + 'T12:00:00Z'), k: 'answer', item, d, ok, mode, skill, subject: '英語' });
 const min = { study: 20, test: 5, reflect: 3, rest: 2, review: 5 };
@@ -158,7 +158,18 @@ test('復習タイム: できなかった項目を翌日の先頭に、まとめ
   assert.equal(planReview(cards, '2027-01-04', { known, cum: ids('o', 20) }).ids.length, 45);
   assert.equal(planReview(buildCards(ids('x', 70).map(i => A(i, D, false))), N, { known }).ids.length, 50);
 });
-test('定着率: 翌日以降の復習で正解した割合', () => {
-  const ev = [A('a', '2027-01-01', false), A('b', '2027-01-01', true), A('c', '2027-01-01', false), A('d', '2027-01-01', true), A('a', '2027-01-01', true, 'retry'), A('a', '2027-01-02', true, 'review'), A('c', '2027-01-02', false, 'review'), A('d', '2027-01-04', true, 'review'), A('z', '2027-01-01', true, 'book')];
-  assert.deepEqual(retention(ev, () => 'u'), [{ unit: 'u', d: '2027-01-01', n: 4, kept: 2, wait: 1, miss: 1, rate: 0.5 }]); assert.deepEqual(retention(ev, () => undefined), []);
+test('単語の定着: 文法などを除き、同じ語は1語と数え、まだの語を集める', () => {
+  const D = '2027-01-01', N = '2027-01-02', ev = [A('v:a', D, false), A('v:b', D, true), A('w:s1:c', D, false), A('v:d', D, true), A('g:t:0', D, true), A('v:a', D, true, 'retry'), A('v:a', N, true, 'review'), A('w:s1:c', N, false, 'review'), A('v:d', '2027-01-04', true, 'review'), A('w:s1:D', '2027-01-04', true)];
+  const [r] = retention(ev, () => 'u', wordOf); assert.deepEqual([r.n, r.kept, r.wait, r.miss], [4, 2, 1, 1]);
+  assert.deepEqual(retention(ev, id => id.slice(0, 2)).map(x => [x.unit, x.n]).sort(), [['v:', 3], ['w:', 2]]);
+  assert.deepEqual(retention(ev, (id, x) => x.first, wordOf).map(x => [x.unit, x.n]), [[D, 4]]);
+  assert.deepEqual(unkept(ev, '2027-01-05', () => true).sort(), ['v:b', 'w:s1:c']); assert.deepEqual(unkept(ev, N, () => true), ['v:b', 'w:s1:c']); // 今日解いた語は後ろ
+  assert.deepEqual(retention([A('g:t:0', D, true)], () => 'u'), []);
 });
+test('例文の問題: 単語の位置と、1回5問の上限', () => {
+  assert.equal(Q.spot('achieve', 'She finally achieved it.').text, 'achieved'); assert.equal(Q.spot('activity', 'Club activities are fun.').text, 'activities'); assert.equal(Q.spot('undergo', 'He underwent surgery.'), null); assert.equal(Q.spot('take off', 'We take off soon.').same, true); assert.equal(Q.spot('〜(', 'x'), null);
+  assert.equal(Q.exampleIds(vocab.slice(0, 50)).size, 5); assert.equal(Q.exampleIds(vocab.slice(0, 6)).size, 2); assert.equal(Q.exampleIds(gram).size, 0);
+  for (const v of vocab) for (const r of [0.1, 0.9]) { let f = true; const q = Q.makeQuestion(v, vocab, { example: true, quick: true, rnd: () => f ? (f = false, r) : Math.random() }); assert.equal(new Set(q.choices).size, 4); assert.ok(q.choices.includes(q.answer)); if (q.skill.endsWith('空所')) assert.ok(!Q.spot(v.word, q.q.split('\n')[0]), v.word); }
+});
+test('学習0分のまとめテストは、テストから始まる', () => assert.deepEqual(createSession({ id: 'w', now: 0, turns: [{ m: 'weak', plan: finalPlan(7) }], min }).steps.map(x => x.p), ['test', 'reflect']));
+test('総括テスト: 7分と10分の問題数', () => { assert.deepEqual([finalPlan(7).count, finalPlan(10).count], [46, 70]); assert.equal(Q.exampleIds(vocab.slice(0, 46), 10).size, 10); });
