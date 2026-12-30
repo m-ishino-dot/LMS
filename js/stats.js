@@ -17,6 +17,18 @@ export function skills(events) {
 }
 export const weak = events => skills(events).filter(s => s.n >= 5 && s.rate < 0.75);
 
+// 教材ごとの定着: 初めてテストした日より後の復習で正解できた(kept)、まだ復習で確かめていない(wait)、最後の解答が不正解か時間切れ(miss)
+export function retention(events, unitOf) {
+  const items = new Map();
+  for (const e of events) if (e.k === 'answer' && e.mode !== 'retry' && e.mode !== 'book') items.set(e.item, { first: items.get(e.item)?.first ?? e.d, d: e.d, ok: e.ok });
+  const by = new Map();
+  for (const [id, x] of items) {
+    const u = unitOf(id); if (!u) continue;
+    const r = by.get(u) ?? by.set(u, { unit: u, d: x.first, n: 0, kept: 0, wait: 0, miss: 0 }).get(u);
+    r.n++; r[!x.ok ? 'miss' : x.d > x.first ? 'kept' : 'wait']++; if (x.first > r.d) r.d = x.first;
+  }
+  return [...by.values()].map(r => ({ ...r, rate: r.kept / r.n })).sort((a, b) => b.d.localeCompare(a.d));
+}
 export function daily(events, today, n = 14) {
   const out = Array.from({ length: n }, (_, i) => ({ d: addDays(today, i - n + 1), min: 0, turns: 0, ok: 0, n: 0 }));
   const at = new Map(out.map(x => [x.d, x]));

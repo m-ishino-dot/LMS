@@ -1,5 +1,5 @@
 import * as St from './store.js'; import * as Q from './quiz.js'; import * as S from './session.js'; import * as Stat from './stats.js';
-import { dayOf, buildCards, dueItems, cumulativeItems } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet, gradeFree, makePhotoSet } from './ai.js'; import { PHOTO, plan as photoPlan, split, shrink } from './photo.js';
+import { dayOf, buildCards, cumulativeItems, planReview, reviewMinutes } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet, gradeFree, makePhotoSet } from './ai.js'; import { PHOTO, plan as photoPlan, split, shrink } from './photo.js';
 import { pack, unpack, vault } from './settings.js';
 
 const $ = s => document.querySelector(s), app = $('#app');
@@ -55,16 +55,18 @@ let tt; function toast(m) { $('#toast').textContent = m; clearTimeout(tt); tt = 
 
 /* ---- 学習の進行 ---- */
 const keep = () => local.set('session', sess);
-function reviewPlan() {
-  const today = dayOf(Date.now()), known = new Map(items().map(x => [x.id, x])), ok = id => known.has(id);
-  const due = dueItems(buildCards(mine()), today).filter(ok), cum = cumulativeItems(mine(), today).filter(ok);
-  // 先に応用問題を絞ってから25問に切る(応用問題だけで枠が埋まるのを防ぐ)
-  const light = Q.pickReview(due, known).ids.slice(0, cum.length ? 15 : 25), more = Q.pickReview(Q.shuffle(cum), known).ids.slice(0, 15);
-  return { due, cum, ...Q.pickReview([...new Set([...light, ...more])].slice(0, 25), known) };
+// missOnly: 「写真」などから1ターンだけ始めるときは、できなかった項目だけにする
+function reviewPlan(missOnly = false) {
+  const today = dayOf(Date.now()), by = new Map(items().map(x => [x.id, x])), known = id => by.has(id);
+  const cum = missOnly ? [] : Q.shuffle(cumulativeItems(mine(), today).filter(known));
+  const r = planReview(buildCards(mine()), today, { known, cum, missOnly, light: ids => Q.pickReview(ids, by).ids }), { extra } = Q.pickReview(r.ids, by);
+  return { ...r, cum, min: reviewMinutes(r.ids.length, cfg.min.review) + extra };
 }
-function start(turns, review = true) {
-  const r = review ? reviewPlan() : { ids: [], cum: [], extra: 0 };
-  sess = S.createSession({ id: uid(), now: Date.now(), turns: structuredClone(turns).map(t => ({ ...t, plan: t.plan ?? planOf(t.m) })), min: { ...cfg.min, review: cfg.min.review + r.extra }, review: r.ids });
+// その日の最初のターンなら、前回できなかった項目の復習タイムを付ける
+const firstReview = () => { const d = dayOf(Date.now()); return mine().some(e => e.d === d && (e.k === 'turn' || e.k === 'review')) ? null : reviewPlan(true); };
+function start(turns, full = true) {
+  const r = (full ? reviewPlan() : firstReview()) ?? { ids: [], cum: [], min: 0 };
+  sess = S.createSession({ id: uid(), now: Date.now(), turns: structuredClone(turns).map(t => ({ ...t, plan: t.plan ?? planOf(t.m) })), min: { ...cfg.min, review: r.min }, review: r.ids });
   sess.cum = r.cum.length > 0; count = null; enter(); keepAwake();
 }
 function questions(ids, quick) { const pool = items(), by = new Map(pool.map(x => [x.id, x])), cards = buildCards(mine()); return ids.map(id => by.get(id)).filter(Boolean).map(x => Q.makeQuestion(x, pool, { stage: cards.get(x.id)?.stage ?? 0, audio: canSpeak, quick })); }
@@ -184,10 +186,10 @@ const opts = sel => materials().filter(g => g[1].length).map(([g, o]) => `<optgr
 const DAYS = '日月火水木金土';
 
 function home() {
-  const r = reviewPlan(), n = cfg.turns.length, m = S.totalMinutes(n, cfg.min, cfg.turns.map(t => planOf(t.m))) + (r.ids.length ? cfg.min.review + r.extra : 0);
+  const r = reviewPlan(), n = cfg.turns.length, m = S.totalMinutes(n, cfg.min, cfg.turns.map(t => planOf(t.m))) + r.min;
   const nx = cfg.schedule.map(x => `${x.days.map(d => DAYS[d]).join('')} ${x.time}`).join('、');
   return `<h1>今日は${n}ターン、${Math.floor(m / 60) ? Math.floor(m / 60) + '時間' : ''}${m % 60 ? m % 60 + '分' : ''}</h1>
-  <p>${r.ids.length ? `最初に復習テストが${r.ids.length}問あります。${r.cum.length ? '3日分のまとめを含みます。' : ''}` : '今日の復習はありません。'}</p>
+  <p>${r.ids.length ? `最初に復習タイムが${r.ids.length}問(${r.min}分)あります。${r.miss ? `前回できなかった${r.miss}問を含みます。` : ''}${r.cum.length ? '3日分のまとめを含みます。' : ''}` : '今日の復習はありません。'}</p>
   <button class="go" data-act="start">はじめる</button>
   <p><button data-act="go" data-v="photo" style="width:100%">教材の写真から暗記テストを作る</button></p>
   <p class="sub">${nx ? `自動開始: ${esc(nx)}` : '開始時刻は「設定」で決められます。'}</p>
@@ -222,13 +224,14 @@ function photoStudy(t, own) {
   return `${state}${goalBox(t.plan)}${wait && t.plan.kind === 'vocab' ? `<p>写真の上から順に、${t.plan.goal}語を憶えましょう。</p>` : ''}<h2>${t.plan.study}分の使い方</h2>${splitList(t.plan)}${words.length ? `<h2>憶える${k.unit}</h2>${wordList(words)}` : ''}`;
 }
 function photoView() {
-  const k = PHOTO[photoKind], p = planFor(photoKind, cfg.photo[photoKind]), cards = buildCards(mine()), old = sets().filter(s => s.photo).slice(0, 10);
+  const k = PHOTO[photoKind], p = planFor(photoKind, cfg.photo[photoKind]), cards = buildCards(mine()), old = sets().filter(s => s.photo).slice(0, 10), rv = firstReview();
   return `<h1>写真から暗記テスト</h1><p>教材のページを撮ると、本で憶えている間に、AIがその範囲のテストを作ります。時間が来ると、そのままテストが始まります。</p>
   <label>教材の種類<select id="pkind">${Object.entries(PHOTO).map(([v, x]) => `<option value="${v}" ${v === photoKind ? 'selected' : ''}>${x.label}</option>`).join('')}</select></label>
   ${shotPicker()}
   <div class="row"><label>暗記(分)<input type="number" inputmode="numeric" data-ptime="study" min="3" max="60" value="${p.study}"></label><label>テスト(分)<input type="number" inputmode="numeric" data-ptime="test" min="2" max="40" value="${p.test}"></label></div>
   ${goalBox(p)}<p class="sub">${k.fixed ? `20分で50語の割合です。テストは意味の4択で全部出し、時間内に答えられなかった語は翌日の復習に回ります。1枚で${p.goal}語に足りないときは、続きのページも撮ってください。` : `${p.words ? `語句を憶える時間1分につき1${k.unit}で計算し、テスト時間に収まる量にしています。` : 'テスト時間に収まる量にしています。'}同じ種類を3回終えると、正答率に合わせて増減します。`}</p>
   <button class="go" data-act="pstart" ${shots.length ? '' : 'disabled'}>${p.study}分の暗記を始める</button>
+  ${rv?.ids.length ? `<p>今日の最初のターンなので、暗記の前に復習タイムが入ります。前回できなかった${rv.ids.length}問、${rv.min}分です。</p>` : ''}
   ${cfg.key ? '' : '<p>使うには「設定」でClaudeのAPIキーを登録してください。</p>'}
   <h2>${p.study}分の使い方</h2>${splitList(p)}
   <details><summary>目安の根拠</summary><p>単語を意識して憶える実験では、1時間に平均34組、別の実験では33〜166組と報告されています(<a href="https://files.eric.ed.gov/fulltext/ED412758.pdf" target="_blank" rel="noopener noreferrer">Ito・Bauman の引用</a>)。約35語という<a href="https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/paul-nations-publications/publications/documents/2007-four-strands.pdf" target="_blank" rel="noopener noreferrer">Nationのまとめ</a>から最低ラインを計算しています。単語帳の「20分で50語」は1時間150語にあたり、この幅の上限に近い高めの目標です。ほかの教材の語句は「1分に1語」で計算します。</p></details>
@@ -254,7 +257,7 @@ function missList() {
 }
 function session() {
   const c = S.current(sess), t = sess.turns[c.turn], now = Date.now(), z = sess.quiz;
-  if (c.p === 'done') return `<h1>おつかれさまでした</h1>${sess.reviewed ? `<p>復習テスト ${sess.reviewed.score}/${sess.reviewed.total}</p>` : ''}${sess.turns.map((x, i) => `<div class="turn row"><span>${i + 1}. ${esc(x.title)}</span><b class="fix">${x.total ? `${x.score}/${x.total}` : '記述'}</b></div>`).join('')}<h2>次の一手</h2>${Stat.advice(mine(), now).map(a => `<p>${esc(a)}</p>`).join('')}<button class="go" data-act="stop">ホームに戻る</button>`;
+  if (c.p === 'done') return `<h1>おつかれさまでした</h1>${sess.reviewed ? `<p>復習タイム ${sess.reviewed.score}/${sess.reviewed.total}</p>` : ''}${sess.turns.map((x, i) => `<div class="turn row"><span>${i + 1}. ${esc(x.title)}</span><b class="fix">${x.total ? `${x.score}/${x.total}` : '記述'}</b></div>`).join('')}<h2>次の一手</h2>${Stat.advice(mine(), now).map(a => `<p>${esc(a)}</p>`).join('')}<button class="go" data-act="stop">ホームに戻る</button>`;
   let body = '';
   if (c.p === 'study') body = studyBody(t);
   else if (S.isQuiz(sess)) body = `<p class="sub">${z.i + 1} / ${z.qs.length}問</p>${question(z.qs[z.i])}`;
@@ -265,6 +268,16 @@ function session() {
   return `<div class="band"><div class="row"><div><b>${S.LABEL[c.p]}</b>${c.turn >= 0 ? `　<span style="white-space:nowrap">ターン${c.turn + 1}/${sess.turns.length}</span>` : ''}<br>${c.p === 'study' ? esc(t.title) : ''}</div><div class="clock fix" id="clock" role="timer">${mmss(S.remaining(sess, now))}</div></div><div class="sheet ${c.p === 'study' ? 'big' : ''}" id="sheet" aria-hidden="true">${sheet(c.ms, now - sess.start)}</div><div class="steps" aria-hidden="true">${w}</div></div>${body}
   <p class="row"><button class="link" data-act="skip">${S.isQuiz(sess) ? 'ここで終えて採点する' : '次へ進む'}</button><button class="link" data-act="quit">中断して終える</button></p>`;
 }
+const KEPT = [['kept', '定着', 'var(--ink)'], ['wait', 'これから確認', 'var(--line)'], ['miss', 'できなかった', 'var(--red)']];
+const keptBar = r => `<div class="kept" role="img" aria-label="${KEPT.map(([k, t]) => `${t}${r[k]}`).join('、')}">${KEPT.filter(([k]) => r[k]).map(([k, t, c]) => `<i style="flex:${r[k]};background:${c}" title="${t} ${r[k]}"></i>`).join('')}</div>`;
+function retentionView(ev, by) {
+  const rows = Stat.retention(ev, id => by.get(id)?.unit), names = new Map(materials().flatMap(g => g[1])), all = { kept: 0, wait: 0, miss: 0, n: 0 };
+  rows.forEach(r => Object.keys(all).forEach(k => all[k] += r[k]));
+  const row = r => `<div class="keptrow"><div class="row"><span>${esc(names.get(r.unit) ?? 'その他')}<br><span class="sub">${r.d.slice(5).replace('-', '/')}　全${r.n}項目</span></span><b class="fix">${Math.round(r.rate * 100)}%</b></div>${keptBar(r)}<p class="sub">${KEPT.map(([k, t]) => `${t} ${r[k]}`).join('　')}</p></div>`;
+  return `<h2>定着率</h2>${rows.length ? `<p class="sub">テストに出た項目のうち、翌日以降の復習で正解できた割合です。日付は、最後に新しい項目を学んだ日です。</p>
+  <div class="figs"><div><b>${Math.round(all.kept / all.n * 100)}<small>%</small></b>全体(${all.n}項目のうち${all.kept})</div></div>
+  <p class="legend">${KEPT.map(([, t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</p>${rows.slice(0, 8).map(row).join('')}${rows.length > 8 ? `<details><summary>ほかの${rows.length - 8}教材</summary>${rows.slice(8).map(row).join('')}</details>` : ''}` : '<p>テストを受けると、教材ごとの定着率が出ます。</p>'}`;
+}
 function record_() {
   const ev = mine(viewer), today = dayOf(Date.now()), d = Stat.daily(ev, today), max = Math.max(60, ...d.map(x => x.min)), by = new Map(items().map(x => [x.id, x]));
   const turns = ev.filter(e => e.k === 'turn'), wk = d.slice(-7).reduce((a, x) => a + x.min, 0), sk = Stat.skills(ev), hard = Stat.hardest(ev).map(h => [by.get(h.id), h]).filter(x => x[0]);
@@ -273,6 +286,7 @@ function record_() {
   <h2>助言</h2>${Stat.advice(ev, Date.now()).map(a => `<p>${esc(a)}</p>`).join('')}
   <div class="figs"><div><b>${Stat.streak(ev, today)}<small>日</small></b>連続</div><div><b>${wk}<small>分</small></b>この7日の学習</div><div><b>${turns.length}</b>通算ターン</div></div>
   <h2>この14日の学習時間(分)</h2><div class="days">${d.map(x => `<div>${x.min || ''}<i style="height:${x.min / max * 70}px"></i>${+x.d.slice(8)}</div>`).join('')}</div>
+  ${retentionView(ev, by)}
   <h2>分野別の正答率</h2><p class="sub">直近30問で計算し、弱い順に並べています。</p>${sk.length ? sk.map(s => `<div class="bar">${esc(s.skill)}<span>${Math.round(s.rate * 100)}%(${s.ok}/${s.n})</span><i style="--f:${s.rate * 100}%;${s.n >= 5 && s.rate < 0.75 ? '--c:var(--red)' : ''}"></i></div>`).join('') : '<p>まだ記録がありません。</p>'}
   ${hard.length ? `<h2>くり返し間違えている項目</h2>${hard.map(([x, h]) => `<div class="word"><div><b>${esc(x.word ?? x.q)}</b>　${esc(x.ja ?? x.answer)}</div><span class="fix">${h.lapses}回</span></div>`).join('')}` : ''}
   ${frees.length ? `<h2>記述の答案</h2>${frees.map(e => freeCard(e.id)).join('')}` : ''}
@@ -310,7 +324,7 @@ function settings() {
   const num = (k, t, v, a, b) => `<label>${t}<input type="number" inputmode="numeric" data-num="${k}" min="${a}" max="${b}" value="${v}"></label>`;
   return `<h1>設定</h1><h2>この端末で学ぶ人</h2><div class="row"><label>学習者<select data-set="who">${['1', '2'].map(w => `<option value="${w}" ${w === cfg.who ? 'selected' : ''}>${esc(nameOf(w))}</option>`).join('')}</select></label><label>表示名<input id="name" value="${esc(nameOf(cfg.who))}"></label></div>
   <label>志望校・現在のレベル(AIの出題と採点に使います)<input data-set="goal" value="${esc(cfg.goal)}" placeholder="例: ○○大学△△学部、英検2級"></label>
-  <h2>時間(分)</h2><div class="row">${num('study', '学習', cfg.min.study, 1, 60)}${num('test', 'テスト', cfg.min.test, 1, 40)}${num('reflect', '振り返り', cfg.min.reflect, 1, 30)}${num('rest', '休憩', cfg.min.rest, 1, 30)}${num('review', '復習テスト', cfg.min.review, 1, 30)}${num('nq', '単語の問題数', cfg.nq, 5, 50)}</div>
+  <h2>時間(分)</h2><div class="row">${num('study', '学習', cfg.min.study, 1, 60)}${num('test', 'テスト', cfg.min.test, 1, 40)}${num('reflect', '振り返り', cfg.min.reflect, 1, 30)}${num('rest', '休憩', cfg.min.rest, 1, 30)}${num('review', '復習タイム(最短)', cfg.min.review, 1, 30)}${num('nq', '単語の問題数', cfg.nq, 5, 50)}</div>
   <h2>自動開始</h2>${cfg.schedule.map((x, i) => `<div class="turn"><div class="row"><input type="time" data-time="${i}" value="${x.time}" aria-label="開始時刻"><button class="fix" data-act="deltime" data-v="${i}">削除</button></div><div class="row wk">${[...DAYS].map((d, j) => `<label class="fix"><input type="checkbox" data-day="${i}" value="${j}" ${x.days.includes(j) ? 'checked' : ''}> ${d}</label>`).join('')}</div></div>`).join('')}<p><button data-act="addtime">時刻を追加</button></p>
   <p>このページを開いている間は、時刻になると自動で始まります。閉じていても始めるには、iPhoneの「ショートカット」に次の設定をします。</p>
   <ol><li>「ショートカット」アプリの「オートメーション」で「＋」を押し、「時刻」を選ぶ</li><li>時刻と曜日を決め、「すぐに実行」を選ぶ(「実行の前に尋ねる」がある機種ではオフにする)</li><li>アクションに「URLを開く」を選び、下のURLを入れる</li></ol>

@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { step, buildCards, dueItems, cumulativeItems, dayOf, addDays } from '../js/srs.js';
+import { step, buildCards, dueItems, cumulativeItems, planReview, reviewMinutes, dayOf, addDays } from '../js/srs.js';
 import { createSession, current, next, tick, remaining, totalMinutes, dueSchedule } from '../js/session.js';
-import * as Q from '../js/quiz.js'; import { weak, advice, streak, summaryMarkdown } from '../js/stats.js';
+import * as Q from '../js/quiz.js'; import { retention, weak, advice, streak, summaryMarkdown } from '../js/stats.js';
 import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, gradeFree, makePhotoSet, KINDS } from '../js/ai.js'; import { PHOTO, plan, split } from '../js/photo.js'; import { pack, unpack } from '../js/settings.js';
 
 const A = (item, d, ok, mode = 'test', skill = 'x') => ({ id: item + d + mode + Math.random(), t: Date.parse(d + 'T12:00:00Z'), k: 'answer', item, d, ok, mode, skill, subject: '英語' });
@@ -130,8 +130,8 @@ test('設定のひかえは元に戻り、壊れたものや不正な値は入�
 
 test('写真の教材: 種類ごとの時間、憶える量、使い方の内訳', () => {
   const g = (k, m, r) => { const p = plan(k, m, r); return [p.study, p.test, p.words, p.questions]; };
-  assert.deepEqual(g('vocab'), [20, 5, 50, 0]); assert.deepEqual(g('grammar'), [20, 7, 5, 8]); assert.deepEqual(g('reading'), [20, 10, 10, 5]); assert.deepEqual(g('terms'), [20, 5, 0, 15]);
-  assert.equal(plan('vocab', { study: 10 }).words, 25); assert.equal(plan('vocab', { study: 40, test: 5 }).words, 50); // テストで答えきれる量まで
+  assert.deepEqual(g('vocab'), [20, 7, 50, 0]); assert.deepEqual(g('grammar'), [20, 7, 5, 8]); assert.deepEqual(g('reading'), [20, 10, 10, 5]); assert.deepEqual(g('terms'), [20, 5, 0, 15]);
+  assert.equal(plan('vocab', { study: 10 }).words, 25); assert.equal(plan('vocab', { study: 40, test: 5 }).words, 37); // テストで答えきれる量まで
   assert.equal(plan('vocab', {}, [0.5, 0.5, 0.5]).words, 50); // 単語帳の目標は自動で変えない
   assert.equal(plan('reading', {}, [1, 1]).words, 10); assert.equal(plan('reading', {}, [0, 0.9, 0.9, 1]).words, 13); assert.equal(plan('reading', {}, [0.5, 0.5, 0.5]).words, 8);
   for (const v of vocab) assert.equal(Q.makeQuestion(v, vocab, { stage: 5, quick: true }).skill, '単語：意味');
@@ -148,4 +148,17 @@ test('写真から作るテスト: 画像の送り方と、使えない項目の
   assert.equal(r.set.questions.length, 1); assert.equal(Q.makeQuestion(Q.setItems({ ...r.set, id: '1' })[0], []).book, true);
   await assert.rejects(run('vocab', { title: '', subject: '英語', words: [], questions: [] }), e => /撮り直/.test(e.message) && e.cost > 0);
   assert.equal(buildCards([A('a', '2027-01-01', false, 'book')]).size, 0); // 本文が要る問題は復習に出さない
+});
+
+test('復習タイム: できなかった項目を翌日の先頭に、まとめの枠は残す', () => {
+  const D = '2027-01-01', N = '2027-01-02', ids = (p, n) => Array.from({ length: n }, (_, i) => p + i), known = () => true;
+  const cards = buildCards([...ids('x', 30).map(i => A(i, D, false)), ...ids('o', 20).map(i => A(i, D, true))]);
+  assert.equal(planReview(cards, D, { known }).ids.length, 0); // 当日は出ない
+  const r = planReview(cards, N, { known, missOnly: true }); assert.equal(r.ids.length, 30); assert.equal(r.miss, 30); assert.equal(reviewMinutes(30, 5), 6); assert.equal(reviewMinutes(3, 5), 5); assert.equal(reviewMinutes(0, 5), 0);
+  assert.equal(planReview(cards, '2027-01-04', { known, cum: ids('o', 20) }).ids.length, 45);
+  assert.equal(planReview(buildCards(ids('x', 70).map(i => A(i, D, false))), N, { known }).ids.length, 50);
+});
+test('定着率: 翌日以降の復習で正解した割合', () => {
+  const ev = [A('a', '2027-01-01', false), A('b', '2027-01-01', true), A('c', '2027-01-01', false), A('d', '2027-01-01', true), A('a', '2027-01-01', true, 'retry'), A('a', '2027-01-02', true, 'review'), A('c', '2027-01-02', false, 'review'), A('d', '2027-01-04', true, 'review'), A('z', '2027-01-01', true, 'book')];
+  assert.deepEqual(retention(ev, () => 'u'), [{ unit: 'u', d: '2027-01-01', n: 4, kept: 2, wait: 1, miss: 1, rate: 0.5 }]); assert.deepEqual(retention(ev, () => undefined), []);
 });

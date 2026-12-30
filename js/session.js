@@ -1,5 +1,5 @@
 // 学習リズム(復習→学習→テスト→振り返り→休憩)の進行。時刻は引数で受け取り、時計や画面に依存しない。
-export const LABEL = { review: '復習テスト', study: '学習', test: 'チェックテスト', reflect: '振り返り', rest: '休憩', done: '終了' };
+export const LABEL = { review: '復習タイム', study: '学習', test: 'チェックテスト', reflect: '振り返り', rest: '休憩', done: '終了' };
 const GAP = 20e3; // これ以上更新が途切れたら、画面が閉じていたとみなす
 
 export function createSession({ id, now, turns, min, review }) {

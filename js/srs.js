@@ -33,6 +33,16 @@ export function dueItems(cards, day) {
     .sort((a, b) => a[1].due.localeCompare(b[1].due) || a[1].stage - b[1].stage).map(([id]) => id);
 }
 
+// 復習タイムの出題順と時間。前回できなかった項目(間違い・時間切れ)を先に最大50、続けて期日の来た項目、3日分のまとめを最大15。
+// light: 応用問題を2問までに絞る関数。missOnly: できなかった項目だけにする
+export function planReview(cards, day, { known, cum = [], light = x => x, missOnly = false }) {
+  const due = dueItems(cards, day).filter(known), miss = light(due.filter(id => cards.get(id).stage === 0)).slice(0, 50), seen = new Set(miss);
+  const rest = missOnly ? [] : light(due.filter(id => !seen.has(id))).slice(0, Math.max(0, (cum.length ? 15 : 25) - miss.length));
+  const ids = light([...new Set([...miss, ...rest, ...(missOnly ? [] : light(cum).slice(0, 15))])]);
+  return { ids, miss: ids.filter(id => seen.has(id)).length };
+}
+export const reviewMinutes = (n, base) => n ? Math.max(base, Math.ceil(n * 12 / 60)) : 0; // 1問12秒
+
 // 前回のまとめテスト(なければ学習初日)から3日たったら、その間に触れた項目を全部返す
 export function cumulativeItems(events, day) {
   const answers = events.filter(e => e.k === 'answer' && e.mode === 'test');
