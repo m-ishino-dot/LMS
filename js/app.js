@@ -1,5 +1,5 @@
 import * as St from './store.js'; import * as Q from './quiz.js'; import * as S from './session.js'; import * as Stat from './stats.js';
-import { dayOf, buildCards, cumulativeItems, planReview, reviewMinutes } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet, gradeFree, makePhotoSet } from './ai.js'; import { PHOTO, plan as photoPlan, split, shrink, finalPlan } from './photo.js';
+import { dayOf, buildCards, cumulativeItems, planReview, reviewMinutes } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet, gradeFree, makePhotoSet, makeUsage } from './ai.js'; import * as Dict from './dict.js'; import { PHOTO, plan as photoPlan, split, shrink, finalPlan } from './photo.js';
 import { pack, unpack, vault } from './settings.js';
 
 const $ = s => document.querySelector(s), app = $('#app');
@@ -333,6 +333,17 @@ function videoView() {
   ${[...new Set(list.map(v => v.theme))].map(th => `<h2>${esc(th)}</h2>${list.filter(v => v.theme === th).map(v => `<div class="turn"><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(v.title)}</b></a><br><span class="sub">${v.ch ? esc(v.ch) + '　' : ''}${v.views ? `${man(v.views)}(${v.date.replaceAll('-', '/')}時点)` : '再生回数は未確認'}${seen.has(v.id) ? '　<b class="maru">学習済み</b>' : ''}</span><p class="row"><button data-act="vstart" data-v="${v.id}">1ターン学ぶ</button><button data-act="vplan" data-v="${v.id}">今日のターンに足す</button></p></div>`).join('')}`).join('')}
   <p class="sub">${cfg.key ? '英文法の一部は内蔵の問題、ほかは動画のテーマに合わせてAIが作る問題でテストします。' : 'APIキーがない間は、英文法の一部は内蔵の問題、ほかは学んだ要点を書き出すテストになります。'}</p>`;
 }
+// 英英辞書に渡す単語。同じ語は1件にまとめる
+function dictWords() {
+  const st = Stat.wordStates(mine(), Stat.wordOf), by = new Map();
+  for (const x of items()) if (x.type === 'vocab') { const key = Stat.wordOf(x.id); if (!by.has(key)) by.set(key, { ...x, key, state: st.get(key)?.state ?? 'new' }); }
+  return [...by.values()];
+}
+const dictView = () => Dict.view({ words: dictWords(), events: all, esc, say, busy, hasKey: !!cfg.key });
+async function dictFetch(list) {
+  const r = await ai('dict', () => makeUsage(cfg.key, list)); if (!r) return;
+  r.entries.forEach(u => log({ k: 'dict', ...u })); if (r.entries.length < list.length) toast(`${list.length}語のうち${r.entries.length}語を取得しました`); render(); doSync();
+}
 const vturn = id => { const v = videos.find(x => x.id === id); return { m: v.m, video: v.title, url: v.url, vid: v.id }; };
 const autoUrl = () => location.origin + location.pathname + '#auto';
 function settings() {
@@ -358,10 +369,10 @@ function countdown() { return `<div class="count"><h1>まもなく始まりま�
 function render() {
   if (away) { app.innerHTML = '<h1>別のタブで開いています</h1><p>記録が重ならないよう、このタブは止めました。</p><button class="go" data-act="reload">このタブで続ける</button>'; $('#nav').innerHTML = ''; return; }
   const full = sess || count != null; document.body.classList.toggle('busy', !!full);
-  const y = scrollY; app.innerHTML = count != null ? countdown() : sess ? session() : { home, record: record_, photo: photoView, sets: setsView, videos: videoView, settings }[view](); scrollTo(0, y);
-  $('#nav').innerHTML = full ? '' : [['home', '今日'], ['record', '記録'], ['photo', '写真'], ['videos', '動画'], ['sets', '問題'], ['settings', '設定']].map(([v, t]) => `<button data-act="go" data-v="${v}" ${v === view ? 'aria-current="page"' : ''}>${t}</button>`).join('');
+  const y = scrollY; app.innerHTML = count != null ? countdown() : sess ? session() : { home, record: record_, photo: photoView, sets: setsView, videos: videoView, dict: dictView, settings }[view](); scrollTo(0, y);
+  $('#nav').innerHTML = full ? '' : [['home', '今日'], ['record', '記録'], ['photo', '写真'], ['videos', '動画'], ['dict', '英英'], ['sets', '問題'], ['settings', '設定']].map(([v, t]) => `<button data-act="go" data-v="${v}" ${v === view ? 'aria-current="page"' : ''}>${t}</button>`).join('');
 }
-function go(v) { view = v; if (v === 'record') viewer = cfg.who; render(); scrollTo(0, 0); }
+function go(v) { view = v; if (v === 'dict') Dict.load(text).then(() => view === 'dict' && !sess && render()); if (v === 'record') viewer = cfg.who; render(); scrollTo(0, 0); }
 
 /* ---- 操作 ---- */
 let sure = '';
@@ -391,6 +402,8 @@ const act = {
   addtime: () => { cfg.schedule.push({ id: uid(), time: '19:00', days: [0, 1, 2, 3, 4, 5, 6] }); save(); render(); }, deltime: v => { cfg.schedule.splice(v, 1); save(); render(); },
   backup: () => navigator.clipboard.writeText(pack(cfg)).then(() => toast('ひかえをコピーしました。自分だけが見られる場所に保管してください'), () => toast('コピーできませんでした。もう一度押してください')),
   restore() { const c = unpack($('#restore').value); if (!c) return toast('ひかえを読み取れません。全体をコピーしたか確かめてください'); Object.assign(cfg, c, { min: { ...cfg.min, ...c.min } }); if (!cfg.turns.length) cfg.turns = DEF.turns; viewer = cfg.who; save(); render(); toast('設定を戻しました'); doSync(); },
+  dopen(v) { const o = Dict.state.open, w = Dict.missing(dictWords(), all).find(x => x.key === v); if (o.has(v) && !w) o.delete(v); else o.add(v); render(); if (w) dictFetch([w]); },
+  dfetch() { const l = Dict.missing(dictWords(), all).slice(0, Dict.BATCH); l.forEach(w => Dict.state.open.add(w.key)); dictFetch(l); },
   copy: v => navigator.clipboard.writeText(v).then(() => toast('コピーしました'), () => toast('コピーできません。URLを長押しして選んでください')), sync: () => cfg.repo && cfg.token ? doSync(true) : toast('リポジトリとトークンを入れてください'),
 };
 function retried(given) { const y = sess.retry, q = y.qs.shift(), ok = Q.grade(q, given); log({ k: 'answer', item: q.item, skill: q.skill, subject: q.subject, ok, mode: 'retry', sid: sess.id }); if (!ok) y.qs.push(q); y.fb = { ok, q }; keep(); render(); }
@@ -403,6 +416,7 @@ document.addEventListener('change', e => {
   else if (el.id === 'shots') addShots(el.files);
   else if (el.id === 'pkind') { photoKind = el.value; render(); }
   else if (d.ptime) { const p = planFor(photoKind, cfg.photo[photoKind]); cfg.photo[photoKind] = { study: p.study, test: p.test, [d.ptime]: Math.max(+el.min, Math.min(+el.max, Math.round(+el.value) || +el.min)) }; save(); render(); }
+  else if (el.id === 'dscope') { Dict.state.scope = el.value; render(); }
   else if (el.id === 'vsub') { vsub = el.value; render(); }
   else if (d.set) { cfg[d.set] = el.value.trim(); save(); if (d.set === 'who') render(); }
   else if (d.num) { const v = Math.max(+el.min, Math.min(+el.max, Math.round(+el.value) || +el.min)); el.value = v; if (d.num in cfg.min) cfg.min[d.num] = v; else cfg[d.num] = v; save(); }

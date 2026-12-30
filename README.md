@@ -14,6 +14,7 @@
 | 教材 | 英単語300語(3レベル)、英文法14単元84問、応用問題32セット185問(一橋大経済学部が目標。英語の長文・語法・英作文、共通テストから二次の手前の水準の文法・語法・整序・会話96問、数学Ⅱの標準と記述)、自分の単語帳、AIが作る問題 |
 | 写真から暗記テスト | 手持ちの単語帳・問題集・長文の写真を選ぶと、暗記の時間中にAIがテストを作る。暗記とテストの分は教材の種類ごとに決め、憶える語数の目安を出す(`js/photo.js`)。写真は保存しない |
 | 講義動画 | YouTubeの講義を教科・テーマ別に再生回数順で一覧にし、視聴後のテストへつなぐ(`content/videos.tsv`)。再生回数は確認できた値と確認日だけを載せる。出典は[ユーチュラ](https://yutura.net/)の各チャンネルの人気動画 |
+| 英英辞書 | 覚えた単語のうちB1までの語を、英語の定義と、よく一緒に使う語で確かめる。内蔵の189語は `content/usage.tsv` の自作の説明、ほかの語は押したときにAIが作る。Oxford Learner's Dictionariesの文章は載せず、リンクで開く(`js/dict.js`) |
 | 自動開始 | ページを開いていれば指定時刻に開始。閉じている場合は、iPhoneの「ショートカット」の時刻オートメーションで `#auto` 付きのURLを開く |
 | 記録 | 端末内に保存し、設定した**非公開**のGitHubリポジトリへ同期。公開リポジトリには接続しない |
 | AI | Claude API で出題と記述の採点。キーは端末内だけに保存。月の上限を超えると止まる |
@@ -38,5 +39,9 @@
 | `js/settings.js` | 設定の保存と、別の画面へ移すための「ひかえ」 |
 | `js/app.js` | 画面 |
 | `content/` | 単語・文法・応用問題(`sets.json`)の教材。`sets.json` の `min` は予習とテストの分、`each` は1問の目安の分 |
+
+## 出典
+
+`content/cefr.tsv` は The CEFR-J Wordlist Version 1.5(Compiled by Yukio Tono, Tokyo University of Foreign Studies)から、B1までの語とレベルを取り出したものです。[配布元](http://www.cefr-j.org/download.html)のデータを [Open Language Profiles](https://github.com/openlanguageprofiles/olp-en-cefrj) から取得しました。著作権は東京外国語大学の投野由紀夫研究室にあります。
 
 このリポジトリは公開です。氏名、成績、キー、トークンを置かないでください。

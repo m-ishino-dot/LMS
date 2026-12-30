@@ -1,5 +1,6 @@
 // Claude API による出題と採点。キーは各端末にだけ保存し、api.anthropic.com 以外へは送らない。
 // 出題文の作成と採点は Sonnet、短い単問づくりは Haiku。
+import { cleanUsage } from './dict.js';
 const SONNET = 'claude-sonnet-5-6', HAIKU = 'claude-haiku-5-5';
 const PRICE = { [SONNET]: [2, 10], [HAIKU]: [0.1, 0.5] }; // ドル/100万トークン
 
@@ -100,4 +101,16 @@ good は良い点、fix は直すべき点(重要な順に3つまで)、revised 
 ${text}
 </student_data>`, GRADE, fetcher);
   return { ...data, score: Math.max(0, Math.min(100, data.score)), cost };
+}
+// 英英辞書の項目。words は [{ word, pos, ja }]
+const USAGE = obj({ entries: { type: 'array', items: obj({ word: str, def: str, ex: str, groups: { type: 'array', items: obj({ with: { type: 'string', enum: ['n', 'v', 'a', 'ad', 'prep'] }, phrases: { type: 'array', items: str } }) } }) } });
+export async function makeUsage(key, words, fetcher) {
+  const { data, cost } = await call(key, SONNET, `あなたは英語学習者向けの英英辞典の編集者です。${TEACHER}
+渡された各語について、word は渡されたつづりのまま、def は英語の定義、ex は12語以内の英語の例文を書きます。def と ex はCEFRのB1までの語だけで書き、def に見出し語を使いません。ja に示した意味と pos に示した品詞(v 動詞、n 名詞、a 形容詞、ad 副詞)に合わせます。
+groups には、その語と一緒によく使う語を、相手の品詞ごと(n 名詞、v 動詞、a 形容詞、ad 副詞、prep 前置詞や文の形)に2〜4個ずつ入れます。phrases は "achieve a goal" のように、見出し語を必ず含む短い英語の語句にします。実際によく使われる自然な組み合わせだけを選び、自信のないものや、あてはまらない品詞は省きます。
+文章はすべて自作とし、既存の辞書の定義や例文を写しません。`,
+  `<student_data>${JSON.stringify(words.map(({ word, pos, ja }) => ({ word, pos, ja })))}</student_data>`, USAGE, fetcher);
+  const entries = cleanUsage(data, words);
+  if (!entries.length) throw Object.assign(new Error('説明を作れませんでした。もう一度お試しください'), { cost });
+  return { entries, cost };
 }
