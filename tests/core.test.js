@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 import { step, buildCards, dueItems, cumulativeItems, dayOf, addDays } from '../js/srs.js';
 import { createSession, current, next, tick, remaining, totalMinutes, dueSchedule } from '../js/session.js';
 import * as Q from '../js/quiz.js'; import { weak, advice, streak, summaryMarkdown } from '../js/stats.js';
-import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, gradeFree, KINDS } from '../js/ai.js';
+import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, gradeFree, KINDS } from '../js/ai.js'; import { pack, unpack } from '../js/settings.js';
 
 const A = (item, d, ok, mode = 'test', skill = 'x') => ({ id: item + d + mode + Math.random(), t: Date.parse(d + 'T12:00:00Z'), k: 'answer', item, d, ok, mode, skill, subject: '英語' });
 const min = { study: 20, test: 5, reflect: 3, rest: 2, review: 5 };
@@ -105,7 +105,7 @@ test('内蔵の応用問題は形式が正しく、正解がただ1つ', () => {
       if (q.type === 'choice') { assert.equal(new Set(q.choices).size, 4); assert.ok(q.choices.includes(q.answer)); } else assert.ok(['input', 'free'].includes(q.type));
     }
   }
-  const it = sets.flatMap(Q.setItems); assert.equal(it.length, 89); assert.equal(new Set(it.map(x => x.id)).size, 89);
+  const it = sets.flatMap(Q.setItems); assert.equal(it.length, 185); assert.equal(new Set(it.map(x => x.id)).size, 185);
 });
 test('負の数や分数は、入力の仕方が違っても正解になる', () => {
   const q = { kind: 'input', answer: '-3/8' };
@@ -120,4 +120,10 @@ test('教材ごとの時間が、進行と合計時間に反映される', () =>
   const s = createSession({ id: 'p', now: 0, turns: [{ m: 'x', plan: { study: 10, test: 20 } }, { m: 'y' }], min, review: [] });
   assert.deepEqual(s.steps.map(x => x.ms / 6e4), [10, 20, 3, 2, 20, 5, 3]);
   assert.equal(totalMinutes(2, min, [{ study: 10, test: 20 }, undefined]), 63);
+});
+test('設定のひかえは元に戻り、壊れたものや不正な値は入れない', () => {
+  const c = { at: 5, repo: 'o/r', token: 't', key: 'k', goal: '志望校😀', who: '2', limit: 20, nq: 20, min, turns: [{ m: 'vocab:2' }], schedule: [{ id: 'a', time: '19:00', days: [1] }] }, { at, ...want } = c;
+  assert.deepEqual(unpack(' ' + pack(c).slice(0, 9) + '\n' + pack(c).slice(9)), want);
+  for (const x of ['', 'abc', 'LMS1.', pack(c).slice(0, -9)]) assert.equal(unpack(x), null);
+  const bad = unpack(pack({ limit: '"><b>', who: '9', schedule: [{ id: 'a', time: '"><b>', days: [] }], turns: [{}] })); assert.deepEqual(bad, { schedule: [], turns: [] });
 });

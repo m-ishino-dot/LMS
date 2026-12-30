@@ -5,7 +5,7 @@ export const uid = () => Date.now().toString(36) + Math.random().toString(36).sl
 const mem = {};
 export const local = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('lms.' + k)) ?? d; } catch { return mem[k] ?? d; } },
-  set(k, v) { mem[k] = v; try { localStorage.setItem('lms.' + k, JSON.stringify(v)); } catch { /* 容量不足や禁止時はこの画面の間だけ保持 */ } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem('lms.' + k, JSON.stringify(v)); return true; } catch { return false; /* 容量不足や禁止時はこの画面の間だけ保持 */ } },
 };
 let dev = local.get('device'); if (!dev) local.set('device', dev = uid());
 export const device = dev;
