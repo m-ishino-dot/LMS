@@ -4,7 +4,7 @@ import { buildCards } from './srs.js'; import { wordStates, wordOf } from './sta
 export const SOURCES = ['DB Avail', 'UPGRADE', '鉄壁 英単語']; // 初めから選べるソース名。市販の本の収録語は入れない
 export const LEVEL_NOTE = { 1: '基礎(英検準2級まで)', 2: '標準(英検2級・共通テスト)', 3: '難関(二次・英検準1級)' };
 export const STATES = { new: '未テスト', miss: 'できなかった', wait: 'これから確認', kept: '定着' };
-export const BUILTIN = '内蔵の英単語';
+export const BUILTIN = '内蔵の英単語', SETWORDS = '応用問題の語句';
 export const srcOf = s => s.src || (s.photo ? '写真の教材' : s.title);
 // 辞書のページへのリンク。Weblioは規約で内容の複製・転載を認めていないため、訳語は取り込まずページを開く
 export const weblio = w => 'https://ejje.weblio.jp/content/' + encodeURIComponent(w).replace(/%20/g, '+');
@@ -50,12 +50,13 @@ export function patched(items, by) {
 // items: 出題項目(src と d はセットのもの)。events: その学習者の記録
 export function catalog(items, events, gone = new Map()) {
   const states = wordStates(events, wordOf), cards = buildCards(events.filter(e => e.k === 'answer' && wordOf(e.item)).map(e => ({ ...e, item: wordOf(e.item) }))), by = new Map(), done = new Set(events.filter(e => e.k === 'answer').map(e => e.item));
+  const seen = new Map(); for (const e of events) if (e.k === 'seen') for (const id of e.ids) if (!seen.has(id)) seen.set(id, e.d);
   const mine = x => !x.id.startsWith('v:');
   for (const x of [...items].sort((a, b) => mine(b) - mine(a))) { // 自分で取り込んだ内容を、内蔵の内容より優先する
     if (x.type !== 'vocab') continue;
     const key = x.word.toLowerCase(), st = states.get(key), own = !mine(x);
-    if (own && (!st || !done.has(x.id) || gone.get(key)?.del)) continue; // 内蔵の語は、テストしてから一覧に入る
-    const src = own ? BUILTIN : x.src, d = own ? st.first : x.d, old = by.get(key);
+    if (own && (!(done.has(x.id) || seen.has(x.id)) || gone.get(key)?.del)) continue; // 内蔵の語は、学習するかテストしてから一覧に入る
+    const src = own ? BUILTIN : x.src, d = own ? [seen.get(x.id), done.has(x.id) ? st?.first : null].filter(Boolean).sort()[0] : x.d, old = by.get(key);
     if (!old) by.set(key, { key, word: x.word, pos: x.pos, ja: x.ja, ex: x.ex, exja: x.exja, level: x.level, cefr: x.cefr, srcs: [src], d, ids: [x.id], state: st?.state ?? 'new', stage: cards.get(key)?.stage ?? 0 });
     else {
       if (!old.srcs.includes(src)) old.srcs.push(src);
