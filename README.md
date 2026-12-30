@@ -16,6 +16,7 @@
 | 実戦 | 120語ほどの英文で、空所補充4問と下線部和訳2問を解く。覚えた単語(最後の解答が正解の語)が20語になるまでは英検2級レベルの内蔵問題10題、その後は覚えた単語からAIが新しい英文を作る。誤答にはその語が合わない理由と正解の根拠を示し、翌日の復習に回す。和訳はAIか自分で採点する。英文はすべて自作で、辞書の例文や検定の過去問は載せない |
 | ボクタン(単語一覧) | PDF・Excel・CSV・txt・URL・手入力・写真から集めた単語と、テストした内蔵の単語を1つの一覧にする。取得日・ソース・難易度・アルファベット順に並べ替え、しぼった範囲でレベルチェックテストを受けられる。訳(2つまで)・例文・難易度はAIが付け、辞書のページへはリンクする。[Weblioの規約](https://www.weblio.jp/info/terms.jsp)が内容の複製・転載を認めていないため、辞書の訳語や用例は取り込まない |
 | 講義動画 | YouTubeの講義を教科・テーマ別に再生回数順で一覧にし、視聴後のテストへつなぐ(`content/videos.tsv`)。再生回数は確認できた値と確認日だけを載せる。出典は[ユーチュラ](https://yutura.net/)の各チャンネルの人気動画 |
+| 英英辞書 | 覚えた単語のうちB1までの語を、英語の定義と、よく一緒に使う語で確かめる。内蔵の189語は `content/usage.tsv` の自作の説明、ほかの語は押したときにAIが作る。Oxford Learner's Dictionariesの文章は載せず、リンクで開く(`js/dict.js`) |
 | 自動開始 | ページを開いていれば指定時刻に開始。閉じている場合は、iPhoneの「ショートカット」の時刻オートメーションで `#auto` 付きのURLを開く |
 | 記録 | 端末内に保存し、設定した**非公開**のGitHubリポジトリへ同期。公開リポジトリには接続しない |
 | AI | Claude API で出題と記述の採点。キーは端末内だけに保存。月の上限を超えると止まる |
@@ -45,5 +46,9 @@
 | `content/` | 単語・文法・応用問題(`sets.json`)の教材。`sets.json` の `min` は予習とテストの分、`each` は1問の目安の分 |
 
 単語の取り込みは `{k:'set', set:{src, from, words:[{word,pos,ja,ex,exja,level,cefr}]}}`、語ごとの直しは `{k:'word', w:小文字の語, …}` として記録します。
+
+## 出典
+
+`content/cefr.tsv` は The CEFR-J Wordlist Version 1.5(Compiled by Yukio Tono, Tokyo University of Foreign Studies)から、B1までの語とレベルを取り出したものです。[配布元](http://www.cefr-j.org/download.html)のデータを [Open Language Profiles](https://github.com/openlanguageprofiles/olp-en-cefrj) から取得しました。著作権は東京外国語大学の投野由紀夫研究室にあります。
 
 このリポジトリは公開です。市販の単語帳の収録語、氏名、成績、キー、トークンを置かないでください。

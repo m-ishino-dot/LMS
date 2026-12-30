@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 import { step, buildCards, dueItems, cumulativeItems, planReview, reviewMinutes, dayOf, addDays } from '../js/srs.js';
 import { createSession, current, next, tick, remaining, totalMinutes, dueSchedule } from '../js/session.js';
 import * as Q from '../js/quiz.js'; import { retention, unkept, wordOf, weak, advice, streak, summaryMarkdown } from '../js/stats.js';
-import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, gradeFree, makePhotoSet, KINDS } from '../js/ai.js'; import { PHOTO, plan, split, finalPlan } from '../js/photo.js'; import { pack, unpack } from '../js/settings.js';
+import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, gradeFree, makePhotoSet, makeUsage, KINDS } from '../js/ai.js'; import * as D from '../js/dict.js'; import { PHOTO, plan, split, finalPlan } from '../js/photo.js'; import { pack, unpack } from '../js/settings.js';
 
 const A = (item, d, ok, mode = 'test', skill = 'x') => ({ id: item + d + mode + Math.random(), t: Date.parse(d + 'T12:00:00Z'), k: 'answer', item, d, ok, mode, skill, subject: '英語' });
 const min = { study: 20, test: 5, reflect: 3, rest: 2, review: 5 };
@@ -206,6 +206,29 @@ test('実戦: AIの応答を問題に直し、費用を返す', async () => {
   await assert.rejects(go({ ...raw, blanks: [] }), e => e.cost > 0);
 });
 
+const levels = D.parseLevels(fs.readFileSync('content/cefr.tsv', 'utf8')), usage = D.parseUsage(fs.readFileSync('content/usage.tsv', 'utf8'));
+test('英英辞書: 内蔵の単語のうちB1までの全部に、定義と、その語を含む組み合わせがある', () => {
+  const find = D.finder(usage, []), { rows, over } = D.pickWords(vocab.map(v => ({ ...v, state: 'new' })), levels, 'all');
+  assert.equal(rows.length, usage.length); assert.equal(over, vocab.length - rows.length);
+  for (const w of rows) {
+    const u = find(w); assert.ok(u, w.word); assert.ok(!new RegExp(`\\b${w.word}\\b`, 'i').test(u.def), w.word);
+    for (const g of u.with) { assert.ok(D.PARTNERS[g.p], w.word); for (const s of g.list) assert.ok(Q.spot(w.word, s), `${w.word}: ${s}`); }
+  }
+});
+test('英英辞書: B1を超える語と、間違えた語を出さない。表にない語は推定のレベルで決める', () => {
+  const W = (word, state, x) => ({ key: word, word, state, ...x }), pick = s => D.pickWords([W('achieve', 'kept', { pos: 'v' }), W('avoid', 'miss', { pos: 'v' }), W('mitigate', 'kept', { pos: 'v' }), W('blah', 'wait', { cefr: 'B1' }), W('blur', 'new', { cefr: 'B2' })], levels, s);
+  assert.deepEqual(pick('known').rows.map(w => w.word), ['achieve', 'blah']); assert.equal(pick('known').over, 1);
+  assert.deepEqual(pick('seen').rows.map(w => w.word), ['achieve', 'avoid', 'blah']);
+});
+test('英英辞書: AIの回答は、頼んだ語と、その語を含む組み合わせだけを残す', async () => {
+  const e = (word, phrases) => ({ word, def: 'd', ex: 'x', groups: [{ with: 'n', phrases }] });
+  const f = async () => ({ ok: true, json: async () => ({ stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: JSON.stringify({ entries: [e('Share', ['share a room', 'a big room']), e('other', ['other people'])] }) }] }) });
+  const r = await makeUsage('k', [{ word: 'share', pos: 'v', ja: '〜を共有する' }], f);
+  assert.deepEqual(r.entries, [{ word: 'share', pos: 'v', def: 'd', ex: 'x', with: [{ p: 'n', list: ['share a room'] }] }]);
+  assert.ok(D.finder([], [{ k: 'dict', ...r.entries[0] }])({ word: 'share', pos: 'v' }).ai);
+  const find = D.finder(usage, []); assert.equal(find({ word: 'Achieve' }).pos, 'v'); assert.equal(find({ word: 'cause', pos: 'n' }), undefined);
+  await assert.rejects(makeUsage('k', [{ word: 'zzz' }], f));
+});
 const W = await import('../js/words.js'), F = await import('../js/files.js'), AI = await import('../js/ai.js');
 test('単語の取り込み: 行の形を読み分け、文章はAIに回す', () => {
   assert.deepEqual(W.parseLine('12. take off, 離陸する、脱ぐ'), { word: 'take off', ja: '離陸する、脱ぐ' });
