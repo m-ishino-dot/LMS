@@ -1,9 +1,10 @@
 // 単語一覧「ボクタン」。取り込んだ単語・写真の単語・テストした内蔵の単語を、同じ語は1件にまとめて扱う。
-import { buildCards } from './srs.js'; import { wordStates, wordOf } from './stats.js'; import { shuffle } from './quiz.js';
+import { GOAL, isDone } from './srs.js'; import { wordStates, wordCards, wordOf } from './stats.js'; import { shuffle } from './quiz.js';
 
 export const SOURCES = ['DB Avail', 'UPGRADE', '鉄壁 英単語']; // 初めから選べるソース名。市販の本の収録語は入れない
 export const LEVEL_NOTE = { 1: '基礎(英検準2級まで)', 2: '標準(英検2級・共通テスト)', 3: '難関(二次・英検準1級)' };
 export const STATES = { new: '未テスト', miss: 'できなかった', wait: 'これから確認', kept: '定着' };
+export const GOALS = { done: '完成(⭐︎を含む)', star: '完成⭐︎', spell: 'あとチャレンジだけ', listen: 'リスニングがまだ' };
 export const BUILTIN = '内蔵の英単語', SETWORDS = '応用問題の語句';
 export const srcOf = s => s.src || (s.photo ? '写真の教材' : s.title);
 // 辞書のページへのリンク。Weblioは規約で内容の複製・転載を認めていないため、訳語は取り込まずページを開く
@@ -49,7 +50,7 @@ export function patched(items, by) {
 
 // items: 出題項目(src と d はセットのもの)。events: その学習者の記録
 export function catalog(items, events, gone = new Map()) {
-  const states = wordStates(events, wordOf), cards = buildCards(events.filter(e => e.k === 'answer' && wordOf(e.item)).map(e => ({ ...e, item: wordOf(e.item) }))), by = new Map(), done = new Set(events.filter(e => e.k === 'answer').map(e => e.item));
+  const states = wordStates(events, wordOf), cards = wordCards(events), by = new Map(), done = new Set(events.filter(e => e.k === 'answer').map(e => e.item));
   const seen = new Map(); for (const e of events) if (e.k === 'seen') for (const id of e.ids) if (!seen.has(id)) seen.set(id, e.d);
   const mine = x => !x.id.startsWith('v:');
   for (const x of [...items].sort((a, b) => mine(b) - mine(a))) { // 自分で取り込んだ内容を、内蔵の内容より優先する
@@ -57,7 +58,7 @@ export function catalog(items, events, gone = new Map()) {
     const key = x.word.toLowerCase(), st = states.get(key), own = !mine(x);
     if (own && (!(done.has(x.id) || seen.has(x.id)) || gone.get(key)?.del)) continue; // 内蔵の語は、学習するかテストしてから一覧に入る
     const src = own ? BUILTIN : x.src, d = own ? [seen.get(x.id), done.has(x.id) ? st?.first : null].filter(Boolean).sort()[0] : x.d, old = by.get(key);
-    if (!old) by.set(key, { key, word: x.word, pos: x.pos, ja: x.ja, ex: x.ex, exja: x.exja, exby: x.exby, level: x.level, cefr: x.cefr, srcs: [src], d, ids: [x.id], state: st?.state ?? 'new', stage: cards.get(key)?.stage ?? 0 });
+    if (!old) by.set(key, { key, word: x.word, pos: x.pos, ja: x.ja, ex: x.ex, exja: x.exja, exby: x.exby, level: x.level, cefr: x.cefr, srcs: [src], d, ids: [x.id], state: st?.state ?? 'new', stage: cards.get(key)?.stage ?? 0, spell: !!cards.get(key)?.spell, listen: !!cards.get(key)?.listen, done: isDone(cards.get(key)) });
     else {
       if (!old.srcs.includes(src)) old.srcs.push(src);
       old.ids.push(x.id); if (d < old.d) old.d = d;
@@ -70,8 +71,9 @@ export function catalog(items, events, gone = new Map()) {
 }
 
 export const AZ = ['A-E', 'F-J', 'K-O', 'P-T', 'U-Z'];
-export function narrow(list, { src, level, state, from, to, az } = {}) {
+export function narrow(list, { src, level, state, goal, from, to, az } = {}) {
   return list.filter(w => (!src || w.srcs.includes(src)) && (!level || (level === 'none' ? !w.level : w.level === +level)) && (!state || w.state === state)
+    && (!goal || (goal === 'done' ? w.done : goal === 'star' ? w.done && w.listen : goal === 'spell' ? w.stage >= GOAL && !w.spell : w.state !== 'new' && !w.listen))
     && (!from || w.d >= from) && (!to || w.d <= to) && (!az || (w.key[0].toUpperCase() >= az[0] && w.key[0].toUpperCase() <= az[2])));
 }
 const abc = (a, b) => a.key.localeCompare(b.key, 'en');
@@ -90,6 +92,9 @@ export function pickCheck(list, n, rnd = Math.random) {
   while (out.length < Math.min(n, list.length)) for (const x of q) if (x.length && out.length < n) out.push(x.pop());
   return out;
 }
+// チャレンジ・リスニングだけのテストに出す語。テスト済みの語から、まだ正解していない語、完成に近い語の順に選ぶ
+export const pickOption = (list, k, n = 20, rnd = Math.random) => shuffle(list.filter(w => w.state !== 'new'), rnd).sort((a, b) => a[k] - b[k] || b.stage - a.stage).slice(0, n);
+export const optionMinutes = n => Math.max(1, Math.ceil(n * 20 / 60)); // 1問20秒
 export const checkMinutes = n => Math.max(1, Math.ceil(n * 8 / 60)); // 1問8秒
 // lv: { 難易度: [正解, 出題] }
 export function verdict(lv) {

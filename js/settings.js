@@ -14,6 +14,7 @@ export function unpack(code) {
   for (const k of ['repo', 'token', 'key', 'goal']) if (typeof c[k] === 'string') out[k] = c[k];
   if (['1', '2'].includes(c.who)) out.who = c.who;
   if (num(c.limit, 1, 200)) out.limit = c.limit; if (num(c.nq, 5, 50)) out.nq = c.nq;
+  for (const k of ['spell', 'listen']) if (typeof c[k] === 'boolean') out[k] = c[k];
   if (c.min) out.min = Object.fromEntries(['study', 'test', 'reflect', 'rest', 'review'].filter(k => num(c.min[k], 1, 60)).map(k => [k, c.min[k]]));
   if (c.photo && typeof c.photo === 'object') out.photo = Object.fromEntries(['vocab', 'grammar', 'reading', 'terms'].filter(k => num(c.photo[k]?.study, 1, 60) && num(c.photo[k]?.test, 1, 40)).map(k => [k, { study: c.photo[k].study, test: c.photo[k].test }]));
   if (Array.isArray(c.turns)) out.turns = c.turns.filter(t => typeof t?.m === 'string').slice(0, 6);

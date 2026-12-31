@@ -42,7 +42,7 @@ function distractors(item, pool, rnd) {
   const seen = new Set();
   return shuffle(near.length >= 3 ? near : ok, rnd).filter(x => !seen.has(x.ja) && seen.add(x.ja)).slice(0, 3);
 }
-const FORMS = { ej: '単語：意味', je: '単語：英語で思い出す', listen: '単語：聞き取り', spell: '単語：つづり', ctx: '単語：例文の中の意味', cloze: '単語：例文の空所' };
+const FORMS = { ej: '単語：意味', je: '単語：英語で思い出す', sj: '単語：日本文から英単語', listen: '単語：聞き取り', dict: '単語：書き取り', spell: '単語：つづり', ctx: '単語：例文の中の意味', cloze: '単語：例文の空所' };
 // 例文の中の単語の位置。activities のような語尾の変化も見つける。不規則変化などで見つからなければ null
 export function spot(word, ex = '') {
   const w = word.toLowerCase().replace(/[^a-z' -]/g, '').trim(); if (!w) return null;
@@ -50,10 +50,24 @@ export function spot(word, ex = '') {
   return m && { at: m.index, text: m[0], same: m[0].toLowerCase() === w };
 }
 
+// チャレンジ(つづり)とリスニング(聴いて選ぶ・書き取る)にまわす語を決める。片方なら半分、両方なら3分の1ずつ。
+// まだその形式で正解していない語を先に、その中では完成に近い語を先に選ぶ。all: 全部をその形式にする
+export function optionForms(list, cards, { spell, listen, all }, rnd = Math.random) {
+  const out = new Map(), words = list.filter(x => x.type === 'vocab'), n = all ? words.length : Math.ceil(words.length / (spell && listen ? 3 : 2));
+  for (const k of [spell && 'spell', listen && 'listen'].filter(Boolean)) {
+    const c = x => cards.get(x.id), rest = shuffle(words.filter(x => !out.has(x.id)), rnd).sort((a, b) => !!c(a)?.[k] - !!c(b)?.[k] || (c(b)?.stage ?? 0) - (c(a)?.stage ?? 0));
+    rest.slice(0, n).forEach((x, i) => out.set(x.id, k === 'spell' ? 'spell' : i % 2 ? 'dict' : 'listen'));
+  }
+  return out;
+}
+// 書かせる・読み上げる形。「apply for 〜」の記号や「(」の中は除く
+export const plain = w => w.normalize('NFKC').replace(/[’‘]/g, "'").replace(/\([^)]*\)/g, ' ').replace(/[^A-Za-z0-9' -]/g, ' ').replace(/\s+/g, ' ').trim() || w;
+export const EXAMPLES = ['sj', 'cloze', 'ctx']; // 例文の問題は、この順にくり返して偏りをなくす
+
 // 1回の単語テストに5問ほど(語が少ないときは3分の1まで)、例文・構文の中で問う
 export const exampleIds = (list, max = Math.min(5, Math.ceil(list.filter(x => x.type === 'vocab').length / 3)), rnd) => { const own = list.filter(x => x.type === 'vocab' && spot(x.word, x.ex)); return new Set(shuffle(own, rnd).slice(0, max).map(x => x.id)); };
 
-export function makeQuestion(item, pool, { rnd = Math.random, stage = 0, audio = true, quick = false, example = false } = {}) {
+export function makeQuestion(item, pool, { rnd = Math.random, quick = false, example = false, form: want } = {}) {
   if (item.type !== 'vocab') {
     const q = { item: item.id, kind: item.type, subject: item.subject, skill: item.skill || item.subject, q: item.q, passage: item.passage, passageMode: item.passageMode, answer: item.answer, explain: item.explain || '', ...(item.book && { book: true }) };
     if (item.type === 'choice') q.choices = shuffle(item.choices, rnd);
@@ -61,14 +75,19 @@ export function makeQuestion(item, pool, { rnd = Math.random, stage = 0, audio =
   }
   const r = rnd();
   const d = distractors(item, pool, rnd);
-  let form = quick ? 'ej' : stage >= 2 && r < 0.4 ? 'spell' : r < 0.55 || !audio ? 'ej' : r < 0.8 ? 'je' : 'listen';
+  let form = quick || r < 0.5 ? 'ej' : r < 0.7 || !item.exja ? 'je' : 'sj';
   const hit = example && item.ex && spot(item.word, item.ex);
   if (hit) form = hit.same && item.exja && r < 0.5 ? 'cloze' : 'ctx';
-  if (d.length < 3) form = 'spell';
-  const base = { item: item.id, kind: 'choice', subject: '英語', skill: FORMS[form], explain: item.ex ? `${item.ex}\n${item.exja}` : '', speak: item.word, show: `${item.word}　${item.ja}` };
-  if (form === 'spell') return { ...base, kind: 'input', q: `「${item.ja}」を英語で書く(${item.word[0]} で始まる)`, answer: item.word };
+  if (example === 'sj' && item.exja) form = 'sj'; else if (hit && example === 'ctx') form = 'ctx'; else if (hit?.same && item.exja && example === 'cloze') form = 'cloze';
+  if (want) form = want;
+  if (d.length < 3 && form !== 'dict') form = form === 'listen' ? 'dict' : 'spell';
+  const base = { item: item.id, kind: 'choice', subject: '英語', skill: FORMS[form], explain: item.ex ? `${item.ex}\n${item.exja}` : '', speak: item.word, show: `${item.word}　${item.ja}`, ...(['spell', 'listen', 'dict'].includes(form) && { form }) };
+  const w = plain(item.word);
+  if (form === 'spell') return { ...base, kind: 'input', q: `「${item.ja}」を英語で書く(${w[0]} で始まる${w.includes(' ') ? `${w.split(' ').length}語` : `${w.length}文字`})`, answer: [w, item.word] };
+  if (form === 'dict') return { ...base, kind: 'input', q: `音声を聞いて、${item.ex ? '初めの' : ''}単語を書き取る`, audio: item.ex ? `${w}. ... ${item.ex}` : w, answer: [w, item.word] }; // 同じ音の語を区別できるよう、例文も続けて読む
   if (form === 'cloze') return { ...base, q: `${item.ex.slice(0, hit.at)}(　　)${item.ex.slice(hit.at + hit.text.length)}\n${item.exja}`, choices: shuffle([item, ...d].map(x => x.word), rnd), answer: item.word };
   if (form === 'ctx') return { ...base, q: `【 】の意味を選ぶ\n${item.ex.slice(0, hit.at)}【${hit.text}】${item.ex.slice(hit.at + hit.text.length)}`, choices: shuffle([item, ...d].map(x => x.ja), rnd), answer: item.ja };
+  if (form === 'sj') return { ...base, q: `日本文の「${item.ja}」にあたる英単語を選ぶ\n${item.exja}`, choices: shuffle([item, ...d].map(x => x.word), rnd), answer: item.word };
   if (form === 'je') return { ...base, q: item.ja, choices: shuffle([item, ...d].map(x => x.word), rnd), answer: item.word };
   return { ...base, q: form === 'listen' ? '音声を聞いて意味を選ぶ' : item.word, audio: form === 'listen' ? item.word : undefined, choices: shuffle([item, ...d].map(x => x.ja), rnd), answer: item.ja };
 }

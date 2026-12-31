@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { step, buildCards, dueItems, cumulativeItems, planReview, reviewMinutes, dayOf, addDays } from '../js/srs.js';
+import { isDone, step, buildCards, dueItems, cumulativeItems, planReview, reviewMinutes, dayOf, addDays } from '../js/srs.js';
 import { createSession, current, next, tick, remaining, totalMinutes, dueSchedule } from '../js/session.js';
-import * as Q from '../js/quiz.js'; import { retention, unkept, wordOf, weak, advice, streak, summaryMarkdown } from '../js/stats.js';
+import * as Q from '../js/quiz.js'; import { completion, wordStates, retention, unkept, wordOf, weak, advice, streak, summaryMarkdown } from '../js/stats.js';
 import { sync, github, fromLines } from '../js/sync.js'; import { cleanSet, makeSet, gradeFree, makePhotoSet, makeUsage, KINDS } from '../js/ai.js'; import * as D from '../js/dict.js'; import { PHOTO, plan, split, finalPlan } from '../js/photo.js'; import { pack, unpack } from '../js/settings.js';
 
 const A = (item, d, ok, mode = 'test', skill = 'x') => ({ id: item + d + mode + Math.random(), t: Date.parse(d + 'T12:00:00Z'), k: 'answer', item, d, ok, mode, skill, subject: '英語' });
@@ -260,9 +260,38 @@ test('AI: 語の対応づけ、URLの読み取りの続き、費用の合算', a
   assert.equal(n, 2); assert.equal(u.words.length, 1); assert.ok(Math.abs(u.cost - 0.006) < 1e-9);
   await assert.rejects(AI.findWords('k', { text: 'a'.repeat(60001) }), /長すぎます/);
 });
+test('ボクタン: 完成でしぼり、チャレンジの済んでいない語から選ぶ', () => {
+  const l = [{ key: 'a', state: 'kept', stage: 4, spell: true, listen: true, done: true }, { key: 'b', state: 'kept', stage: 4 }, { key: 'c', state: 'wait', stage: 1, spell: true }, { key: 'd', state: 'new', stage: 0 }].map(w => ({ spell: false, listen: false, done: false, ...w })), k = goal => W.narrow(l, { goal }).map(w => w.key).join('');
+  assert.deepEqual([k('done'), k('star'), k('spell'), k('listen')], ['a', 'a', 'b', 'bc']); assert.equal(W.pickOption(l, 'spell')[0].key, 'b'); assert.equal(W.pickOption(l, 'spell').length, 3);
+});
 test('ボクタン: 学習しただけの内蔵の語も、学習した日に入る', () => {
   const own = ['adapt', 'zero'].map(word => ({ id: 'v:' + word, type: 'vocab', word, ja: 'x', level: 1 })), c = W.catalog(own, [{ k: 'seen', ids: ['v:adapt'], d: '2027-01-01' }, A('v:adapt', '2027-01-03', false)]);
   assert.deepEqual(c.map(x => [x.key, x.d, x.state]), [['adapt', '2027-01-01', 'miss']]);
+});
+
+test('完成: 期日の正解4回とチャレンジ1回。リスニングで⭐︎。つづりの間違いでは回数を減らさない', () => {
+  const S = '単語：つづり', L = '単語：書き取り', days = ['2027-01-01', '2027-01-04', '2027-01-11', '2027-01-25'], four = days.map(d => A('v:a', d, true)), at = ev => buildCards(ev).get('v:a');
+  assert.equal(at(four).stage, 4); assert.equal(isDone(at(four)), false); assert.equal(isDone(at(four.slice(0, 3))), false);
+  assert.equal(isDone(at([...four.slice(0, 3), A('v:a', days[3], true, 'test', S)])), true); // 4回のうち1回がチャレンジ
+  const extra = [...four, A('v:a', '2027-01-26', true, 'review', S)]; assert.equal(isDone(at(extra)), true); assert.equal(at(extra).stage, 4); // 期日前のチャレンジも認める
+  assert.deepEqual(completion(extra), { n: 1, done: 1, star: 0 }); assert.deepEqual(completion([...extra, A('v:a', '2027-01-26', true, 'review', L)]), { n: 1, done: 1, star: 1 });
+  assert.deepEqual(completion([...extra, A('v:a', '2027-02-24', false)]), { n: 1, done: 0, star: 0 }); // 意味を間違えると初めから
+  const soft = [...four.slice(0, 2), A('v:a', '2027-01-05', false, 'review', S)]; assert.deepEqual([at(soft).stage, at(soft).due], [2, '2027-01-06']); assert.equal(wordStates(soft).get('v:a').state, 'kept');
+  assert.equal(planReview(buildCards(soft), '2027-01-06', { known: () => true, missOnly: true }).ids.length, 1);
+  const back = at([...soft, A('v:a', '2027-01-06', true, 'review', S)]); assert.deepEqual([back.stage, back.due, back.spell, back.hold], [2, '2027-01-11', true, undefined]); // 間違えて早めに解いても、回数は稼げない
+  assert.equal(at([A('v:a', days[0], false, 'test', S)]).stage, 0);
+});
+test('単語テストのオプション: 割合、優先順、形式、採点', () => {
+  const l = vocab.slice(0, 20), n = (m, ...f) => [...m.values()].filter(x => f.includes(x)).length, none = new Map();
+  assert.equal(Q.optionForms(l, none, {}).size, 0); assert.equal(n(Q.optionForms(l, none, { spell: true }), 'spell'), 10);
+  const both = Q.optionForms(l, none, { spell: true, listen: true }); assert.deepEqual([n(both, 'spell'), n(both, 'listen'), n(both, 'dict')], [7, 4, 3]); assert.equal(Q.optionForms(gram, none, { spell: true }).size, 0);
+  const cards = new Map([[l[0].id, { stage: 3 }], [l[1].id, { stage: 4, spell: true }]]), m = Q.optionForms(l, cards, { spell: true }); assert.ok(m.has(l[0].id)); assert.ok(!m.has(l[1].id));
+  for (const v of vocab) {
+    const s = Q.makeQuestion(v, vocab, { form: 'spell' }), t = Q.makeQuestion(v, vocab, { form: 'dict' }), h = Q.makeQuestion(v, vocab, { form: 'listen' }), j = Q.makeQuestion(v, vocab, { example: 'sj', quick: true });
+    assert.ok(s.kind === 'input' && !s.audio && Q.grade(s, v.word) && !Q.grade(s, v.word + 'x')); assert.ok(t.kind === 'input' && t.audio.startsWith(v.word) && !t.q.includes(v.word)); assert.ok(h.audio === v.word && h.choices.includes(v.ja));
+    assert.ok(j.q.endsWith(v.exja) && j.choices.includes(v.word) && new Set(j.choices).size === 4 && j.answer === v.word);
+  }
+  const p = Q.makeQuestion({ id: 'w:1:x', type: 'vocab', word: 'apply for 〜', ja: '〜に申し込む' }, vocab, { form: 'spell' }); assert.ok(Q.grade(p, 'apply for')); assert.match(p.q, /2語/);
 });
 test('2枚1組の写真: 教材の例文を使い、ない語だけAIの例文にする', async () => {
   const reply = data => ({ ok: true, json: async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(data) }], usage: {} }) }), base = { pos: 'v', ja: '捨てる', level: 2, cefr: 'B2' };
