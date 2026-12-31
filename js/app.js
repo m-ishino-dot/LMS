@@ -1,7 +1,7 @@
 import * as St from './store.js'; import * as Q from './quiz.js'; import * as S from './session.js'; import * as Stat from './stats.js';
 import { dayOf, buildCards, cumulativeItems, planReview, reviewMinutes } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet, gradeFree, makePhotoSet, makeUsage } from './ai.js'; import * as Dict from './dict.js'; import { PHOTO, plan as photoPlan, split, shrink, finalPlan } from './photo.js';
 import { readSource } from './files.js'; import * as W from './words.js'; import { makeWords, findWords } from './ai.js';
-import { pack, unpack, vault } from './settings.js';
+import { pack, unpack, vault } from './settings.js'; import { GOAL } from './srs.js';
 
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -75,7 +75,8 @@ function reviewPlan(missOnly = false) {
   const today = dayOf(Date.now()), by = new Map(items().map(x => [x.id, x])), known = id => by.has(id);
   const cum = missOnly ? [] : Q.shuffle(cumulativeItems(mine(), today).filter(known));
   const r = planReview(buildCards(mine()), today, { known, cum, missOnly, light: ids => Q.pickReview(ids, by).ids }), { extra } = Q.pickReview(r.ids, by);
-  return { ...r, cum, min: reviewMinutes(r.ids.length, cfg.min.review) + extra };
+  const o = r.ids.length ? Q.optionForms(r.ids.map(id => by.get(id)), new Map(), wordOpts()).size : 0; // つづりと聞き取りは、1問につき8秒足す
+  return { ...r, cum, min: reviewMinutes(r.ids.length, cfg.min.review) + extra + Math.ceil(o * 8 / 60) };
 }
 // その日の最初のターンなら、前回できなかった項目の復習タイムを付ける
 const firstReview = () => { const d = dayOf(Date.now()); return mine().some(e => e.d === d && (e.k === 'turn' || e.k === 'review')) ? null : reviewPlan(true); };
@@ -84,7 +85,9 @@ function start(turns, full = true) {
   sess = S.createSession({ id: uid(), now: Date.now(), turns: structuredClone(turns).map(t => ({ ...t, plan: t.plan ?? planOf(t.m) })), min: { ...cfg.min, review: r.min }, review: r.ids });
   sess.cum = r.cum.length > 0; count = null; enter(); keepAwake();
 }
-function questions(ids, quick, ex10) { const pool = items(), by = new Map(pool.map(x => [x.id, x])), cards = buildCards(mine()); const own = ids.map(id => by.get(id)).filter(Boolean), ex = Q.exampleIds(own, ex10); return own.map(x => Q.makeQuestion(x, pool, { example: ex.has(x.id), stage: cards.get(x.id)?.stage ?? 0, audio: canSpeak, quick })); }
+// 単語テストのオプション。チャレンジ(つづり)とリスニング
+const wordOpts = () => ({ spell: !!cfg.spell, listen: !!cfg.listen && canSpeak });
+function questions(ids, quick, ex10, opt = {}, forms) { const pool = items(), by = new Map(pool.map(x => [x.id, x])), cards = buildCards(mine()); const own = ids.map(id => by.get(id)).filter(Boolean), of = forms ?? Q.optionForms(own, cards, opt), ex = [...Q.exampleIds(own.filter(x => !of.has(x.id)), ex10)]; return own.map(x => Q.makeQuestion(x, pool, { example: ex.includes(x.id) && Q.EXAMPLES[ex.indexOf(x.id) % 3], form: of.get(x.id), quick })); }
 // このターンで学ぶ項目を決める
 function fill(turn) {
   turn.r = resolve(turn.m); const cards = buildCards(mine()); let own = isWeak(turn.m) ? unkept().slice(0, turn.plan.count).map(id => ({ id })) : isPhoto(turn.m) ? [recallPhoto(turn)] : isAi(turn.m) ? [Q.recallItem(turn, kindOf(turn.m).subject)] : items().filter(x => x.unit === turn.r || (turn.r.startsWith('src:') && x.src === turn.r.slice(4)));
@@ -100,7 +103,7 @@ function enter() {
   if (S.isQuiz(sess)) {
     if (c.p === 'test' && !turn.ids) fill(turn); // 学習の段階がないまとめテスト
     const ids = c.p === 'review' ? sess.review : turn.ids, isSet = c.p === 'test' && (inner(turn.m) || (turn.plan?.kind && turn.plan.kind !== 'vocab') || items().find(x => x.id === ids[0])?.passage); // 長文と内蔵の応用問題は並び順のまま出す
-    sess.quiz = { qs: questions(isSet ? ids : Q.shuffle(ids), c.p === 'test' && turn.plan?.quick, c.p === 'test' ? turn.plan?.ex : undefined), i: 0, ok: 0, n: 0 };
+    sess.quiz = { qs: questions(isSet ? ids : Q.shuffle(ids), c.p === 'test' && turn.plan?.quick, c.p === 'test' ? turn.plan?.ex : undefined, c.p === 'test' && turn.plan?.opt ? { [turn.plan.opt]: true, all: true } : c.p === 'review' || !turn.plan ? wordOpts() : {}), i: 0, ok: 0, n: 0 };
     if (!sess.quiz.qs.length) return finishQuiz();
   }
   if (c.p === 'reflect') sess.retry = null;
@@ -123,11 +126,13 @@ function advance() {
 }
 function answer(given) {
   const z = sess.quiz, q = z.qs[z.i]; if (!q) return;
-  record(q, given); z.i++; keep();
-  if (z.i >= z.qs.length) finishQuiz(); else render();
+  if (canSpeak) speechSynthesis.cancel(); record(q, given); z.i++; keep();
+  if (z.i >= z.qs.length) finishQuiz(); else { render(); hear(z.qs[z.i]); }
 }
+// 聞き取りの問題は、出たときに一度読む。つづりを続けて書くときは、キーボードを出したままにする
+function hear(q) { if (q.form && q.audio) speak(q.audio); if (q.form && q.kind === 'input') $('#ans')?.focus({ preventScroll: true }); }
 function record(q, given, timeout) {
-  const c = S.current(sess), mode = c.p === 'review' || isWeak(sess.turns[c.turn]?.m ?? '') || sess.turns[c.turn]?.m === 'check' ? 'review' : q.book ? 'book' : 'test', ok = Q.grade(q, given), z = sess.quiz;
+  const c = S.current(sess), mode = c.p === 'review' || isWeak(sess.turns[c.turn]?.m ?? '') || ['check', 'opt'].includes(sess.turns[c.turn]?.m) ? 'review' : q.book ? 'book' : 'test', ok = Q.grade(q, given), z = sess.quiz;
   if (ok === null) { if (given?.trim()) sess.misses.push({ q, free: log({ k: 'free', item: q.item, skill: q.skill, subject: q.subject, q: q.q, answer: q.answer, explain: q.explain, text: given.trim() }).id }); return; }
   const lv = c.p === 'test' && sess.turns[c.turn].lvs?.[q.item]; if (lv) { const x = (sess.turns[c.turn].lv ??= {})[lv] ??= [0, 0]; x[1]++; if (ok) x[0]++; }
   z.n++; if (ok) z.ok++; else sess.misses.push({ q, given });
@@ -214,6 +219,10 @@ function home() {
   <p><button data-act="go" data-v="photo" style="width:100%">教材の写真から暗記テストを作る</button></p>
   <p class="sub">${nx ? `自動開始: ${esc(nx)}` : '開始時刻は「設定」で決められます。'}</p>
   ${cfg.repo && cfg.token ? '' : '<p class="sub">この画面には、記録の保存先がまだ設定されていません。設定したことがあるなら、「設定」の「設定のひかえ」で戻せます。</p>'}
+  <section class="hero"><h2>単語テストのオプション</h2>
+  <label><input type="checkbox" data-opt="spell" ${cfg.spell ? 'checked' : ''}> チャレンジ(つづりを書く)</label>
+  <label><input type="checkbox" data-opt="listen" ${cfg.listen ? 'checked' : ''} ${canSpeak ? '' : 'disabled'}> リスニング(聴いて選ぶ・書き取る)</label>
+  <p class="sub">入れると、毎日の単語ターンと復習タイムの一部がこの形式になります。単語は${GOAL}回の正解で完成です。うち1回はチャレンジが要り、リスニングにも正解すると⭐︎が付きます。</p></section>
   ${wordHero(mine())}
   <h2>ターンの中身</h2>${cfg.turns.map((t, i) => `<section class="turn"><div class="row"><b class="fix">${i + 1}</b><select data-turn="${i}" data-f="m" aria-label="ターン${i + 1}の教材">${opts(t.m)}</select>${n > 1 ? `<button class="fix" data-act="delturn" data-v="${i}" aria-label="ターン${i + 1}を外す">外す</button>` : ''}</div>
   <details ${t.video || t.url ? 'open' : ''}><summary>先に動画で学ぶ${t.video ? `：${esc(t.video)}` : ''}</summary><label>講座名(スタディサプリ、YouTubeなど)<input data-turn="${i}" data-f="video" value="${esc(t.video)}" placeholder="例: 高3 スタンダード英文法 第5講"></label><label>動画のURL<input type="url" data-turn="${i}" data-f="url" value="${esc(t.url)}" placeholder="https://"></label></details></section>`).join('')}
@@ -265,7 +274,7 @@ function studyBody(t) {
   const url = /^https:\/\//.test(t.url ?? '') ? t.url : '';
   const vid = t.video || url ? `<p><b>${esc(t.video || '動画')}</b>を見て学びます。別の画面に移っても、時間は進み続けます。</p>${url ? `<p><a class="open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">動画を開く</a></p>` : ''}` : '';
   if (t.plan?.kind) return photoStudy(t, own);
-  if (own[0]?.type === 'vocab') return `${vid}<p>この${own.length}語をテストします。例文の問題も混ざります。意味を隠して、言えるか確かめましょう。</p><button data-act="hide">${hideJa ? '意味を全部見せる' : '意味を隠す'}</button><div class="${hideJa ? 'hide' : ''}">${own.map(w => `<div class="word"><div><b class="en">${esc(w.word)}</b><br><span class="ja" data-act="peek">${esc(w.ja)}</span>${w.ex ? `<br><span class="en">${esc(w.ex)}</span><br><span class="ja sub" data-act="peek">${esc(w.exja)}</span>` : ''}</div>${say(w.word)}</div>`).join('')}</div>`;
+  if (own[0]?.type === 'vocab') return `${vid}<p>この${own.length}語をテストします。例文の問題も混ざります。${wordOpts().spell || wordOpts().listen ? `${[wordOpts().spell && 'つづりを書く問題', wordOpts().listen && '聞き取りの問題'].filter(Boolean).join('と')}も出ます。` : ''}意味を隠して、言えるか確かめましょう。</p><button data-act="hide">${hideJa ? '意味を全部見せる' : '意味を隠す'}</button><div class="${hideJa ? 'hide' : ''}">${own.map(w => `<div class="word"><div><b class="en">${esc(w.word)}</b><br><span class="ja" data-act="peek">${esc(w.ja)}</span>${w.ex ? `<br><span class="en">${esc(w.ex)}</span><br><span class="ja sub" data-act="peek">${esc(w.exja)}</span>` : ''}</div>${say(w.word)}</div>`).join('')}</div>`;
   const tp = topics.find(x => 'grammar:' + x.id === t.r);
   if (tp) return `${vid}<h2>${esc(tp.title)}の要点</h2><p>${esc(tp.lesson)}</p><p class="sub">要点を読んだら、手持ちの参考書や動画で同じ単元を進めてください。テストでは、以前に解いた他の単元も混ざります。</p>`;
   if (isAi(t.m)) return `${vid || '<p>手持ちの教材で学びます。</p>'}<h2>このあとのテスト</h2><p>${busy === 'prep' ? '動画のテーマに合わせて、AIが問題を作っています。そのまま見ていてください。' : own[0].unit !== 'recall' ? `AIが作った${own.length}問を用意しました。` : '学んだ要点を3つ、何も見ずに書き出すテストをします。'}</p><p class="sub">見ながら、大事だと思ったことをノートに3つ書きましょう。</p>`;
@@ -284,7 +293,7 @@ function session() {
   if (c.p === 'study') body = studyBody(t);
   else if (S.isQuiz(sess)) body = `<p class="sub">${z.i + 1} / ${z.qs.length}問</p>${question(z.qs[z.i])}`;
   else if (c.p === 'rest') body = `<h2>席を立って、目を休めましょう</h2><p>次は「${esc(titleOf(sess.turns[c.turn + 1].m))}」です。</p>`;
-  else if (sess.retry) { const y = sess.retry; body = y.fb ? `<p class="score">${y.fb.ok ? '○' : '×'}</p><p><b>${esc(y.fb.q.show || y.fb.q.answer)}</b></p><p class="pre">${esc(y.fb.q.explain)}</p><button class="go" data-act="retrynext">次へ</button>` : `<p class="sub">残り${y.qs.length}問</p>${question(y.qs[0])}`; }
+  else if (sess.retry) { const y = sess.retry; body = y.fb ? `<p class="score">${y.fb.ok ? '○' : '×'}</p><p><b>${esc(y.fb.q.show || [y.fb.q.answer].flat()[0])}</b></p><p class="pre">${esc(y.fb.q.explain)}</p><button class="go" data-act="retrynext">次へ</button>` : `<p class="sub">残り${y.qs.length}問</p>${question(y.qs[0])}`; }
   else body = `${t.total ? `<p class="score">${t.score}<small> / ${t.total}問</small></p>` : ''}${t.lv ? levelResult(t.lv) : ''}${missList()}`;
   const w = sess.steps.map((x, i) => `<i style="--w:${x.ms / 6e4}" class="${i <= sess.i ? 'on' : ''}"></i>`).join('');
   return `<div class="band"><div class="row"><div><b>${S.LABEL[c.p]}</b>${c.turn >= 0 ? `　<span style="white-space:nowrap">ターン${c.turn + 1}/${sess.turns.length}</span>` : ''}<br>${c.p === 'study' ? esc(t.title) : ''}</div><div class="clock fix" id="clock" role="timer">${mmss(S.remaining(sess, now))}</div></div><div class="sheet ${c.p === 'study' ? 'big' : ''}" id="sheet" aria-hidden="true">${sheet(c.ms, now - sess.start)}</div><div class="steps" aria-hidden="true">${w}</div></div>${body}
@@ -296,8 +305,8 @@ const knownOnly = ev => { const by = new Set(items().map(x => x.id)); return ev.
 // 取り組んだ単語・熟語の全体。同じ語が複数の教材にあれば1語と数える
 function wordHero(ev, own = true) {
   const [r] = Stat.retention(knownOnly(ev), () => 'all', Stat.wordOf); if (!r) return '';
-  const left = r.n - r.kept;
-  return `<section class="hero"><h2>単語・熟語の定着</h2><div class="row"><span><b class="big">${r.kept}</b> / ${r.n}語</span><b class="big fix">${Math.round(r.rate * 100)}<small>%</small></b></div>${keptBar(r)}<p class="sub">${legend(r)}</p>${own && left ? `<h2>総括テスト</h2><p class="sub">定着していない${left}語から、無作為に出題します。例文の問題を10問まで含みます。</p><div class="row">${[7, 10].map(n => `<button data-act="weak" data-v="${n}">${n}分・${Math.min(left, finalPlan(n).count)}問</button>`).join('')}</div>` : ''}</section>`;
+  const left = r.n - r.kept, fin = Stat.completion(knownOnly(ev));
+  return `<section class="hero"><h2>単語・熟語の定着</h2><div class="row"><span><b class="big">${r.kept}</b> / ${r.n}語</span><b class="big fix">${Math.round(r.rate * 100)}<small>%</small></b></div>${keptBar(r)}<p class="sub">${legend(r)}</p><p>完成 <b>${fin.done}</b>語、うち⭐︎ <b>${fin.star}</b>語</p>${own && left ? `<h2>総括テスト</h2><p class="sub">定着していない${left}語から、無作為に出題します。例文の問題を10問まで含みます。</p><div class="row">${[7, 10].map(n => `<button data-act="weak" data-v="${n}">${n}分・${Math.min(left, finalPlan(n).count)}問</button>`).join('')}</div>` : ''}</section>`;
 }
 const legend = r => `<span class="legend">${KEPT.map(([k, t, c]) => `<span><i style="background:${c}"></i>${t} ${r[k]}</span>`).join('')}</span>`;
 function retentionView(ev) {
@@ -441,9 +450,10 @@ async function fillWords() {
 }
 const md = d => d.slice(2).replaceAll('-', '/');
 const pick = (k, label, opt) => `<label>${label}<select data-wf="${k}">${opt.map(([v, t]) => `<option value="${esc(v)}" ${(wf[k] ?? '') === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
-const rangeName = () => [wf.src, wf.level && (Q.LEVELS[wf.level] ?? '難易度なし'), (wf.from || wf.to) && `${wf.from ? md(wf.from) : ''}〜${wf.to ? md(wf.to) : ''}`, wf.az, wf.state && W.STATES[wf.state]].filter(Boolean).join('・') || 'すべて';
-// 定着の度合い: 5つの楕円。色だけに頼らず、言葉も添える
-const meter = w => `<span class="meter m-${w.state}"><span aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= w.stage ? 'on' : ''}"></i>`).join('')}</span> ${W.STATES[w.state]}</span>`;
+const rangeName = () => [wf.src, wf.level && (Q.LEVELS[wf.level] ?? '難易度なし'), (wf.from || wf.to) && `${wf.from ? md(wf.from) : ''}〜${wf.to ? md(wf.to) : ''}`, wf.az, wf.state && W.STATES[wf.state], wf.goal && W.GOALS[wf.goal]].filter(Boolean).join('・') || 'すべて';
+// 完成までの4回: 4つの楕円。色だけに頼らず、言葉も添える
+const goalText = w => w.done ? `<b class="maru">完成${w.listen ? '⭐︎' : ''}</b>` : w.state === 'new' ? '' : [w.stage >= GOAL && !w.spell && '<b>あとチャレンジで完成</b>', w.spell && 'チャレンジ済み', w.listen && '⭐︎リスニング済み'].filter(Boolean).join('　');
+const meter = w => `<span class="meter m-${w.state}"><span aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i <= w.stage ? 'on' : ''}"></i>`).join('')}</span> ${W.STATES[w.state]}</span> <span class="sub">${goalText(w)}</span>`;
 function wordCard(w) {
   const on = openW === w.key, ja = (w.ja || '').split('、');
   return `<div class="word wcard"><div><button class="wname" data-act="wopen" data-v="${esc(w.key)}" aria-expanded="${on}"><b class="en">${esc(w.word)}</b> <span class="lv lv${w.level ?? 0}">${w.level ? Q.LEVELS[w.level] : '難易度なし'}</span></button>
@@ -455,21 +465,21 @@ function wordCard(w) {
 function levelResult(lv) { return `<section class="hero"><h2>難易度ごとの正解</h2>${[1, 2, 3].filter(l => lv[l]).map(l => `<div class="bar">${W.LEVEL_NOTE[l]}<span>${lv[l][0]}/${lv[l][1]}</span><i style="--f:${lv[l][0] / lv[l][1] * 100}%"></i></div>`).join('')}<p>${esc(W.verdict(lv))}</p></section>`; }
 function wordsView() {
   const every = bokutan(), list = W.sorted(W.narrow(every, wf), wf.sort), n = list.length, c = Object.fromEntries(Object.keys(W.STATES).map(k => [k, list.filter(w => w.state === k).length]));
-  const rec = sets().filter(s => s.words), lack = lacking(every).length, checks = mine().filter(e => e.k === 'turn' && e.mat === 'check').slice(-5).reverse(), sizes = [...new Set([20, 50].map(x => Math.min(x, n)))];
+  const rec = sets().filter(s => s.words), lack = lacking(every).length, checks = mine().filter(e => e.k === 'turn' && e.mat === 'check').slice(-5).reverse(), sizes = [...new Set([20, 50].map(x => Math.min(x, n)))], tried = Math.min(20, n - c.new), fin = list.filter(w => w.done), near = W.narrow(list, { goal: 'spell' }).length;
   if (!every.length) return `<h1>ボクタン</h1><p>学習した単語が、ここに全部並びます。初めから入っている英単語も、1回学習すると自動で入ります。</p><button class="go" data-act="go" data-v="home">「今日」で学習を始める</button><p><button data-act="go" data-v="sets" style="width:100%">写真を撮って単語を追加する</button></p>`;
   const bar = [['kept', 'var(--kept)'], ['wait', 'var(--wait)'], ['miss', 'var(--miss)'], ['new', 'var(--line)']];
   return `<h1>ボクタン</h1><p>学習した単語 ${every.length}語。初めから入っている英単語と、自分で追加した単語の両方です。</p>
   ${added ? `<section class="hero"><h2>${esc(added.src)}に${added.n}語を追加しました</h2><button class="go" data-act="addedturn" data-v="${esc(added.src)}">毎日のトレーニングに1ターン足す</button><p class="row" style="margin-bottom:0"><button data-act="addednow" data-v="${esc(added.src)}">いま1ターン学ぶ</button><button data-act="addedok">閉じる</button></p></section>` : ''}
   <div class="row"><label>ソース<select data-wf="src"><option value="">すべて</option>${[...new Set([...every.flatMap(w => w.srcs), ...sources()])].map(s => `<option ${s === wf.src ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>${pick('sort', '並べ替え', Object.entries(W.SORTS))}</div>
-  <details ${wf.level || wf.state || wf.az || wf.from || wf.to ? 'open' : ''}><summary>範囲をしぼる</summary><div class="row">${pick('level', '難易度', [['', 'すべて'], ...Object.entries(W.LEVEL_NOTE), ['none', '難易度なし']])}${pick('state', '定着', [['', 'すべて'], ...Object.entries(W.STATES)])}</div>
+  <details ${wf.level || wf.state || wf.goal || wf.az || wf.from || wf.to ? 'open' : ''}><summary>範囲をしぼる</summary><div class="row">${pick('level', '難易度', [['', 'すべて'], ...Object.entries(W.LEVEL_NOTE), ['none', '難易度なし']])}${pick('state', '定着', [['', 'すべて'], ...Object.entries(W.STATES)])}${pick('goal', '完成', [['', 'すべて'], ...Object.entries(W.GOALS)])}</div>
   <div class="row"><label>取得日(から)<input type="date" data-wf="from" value="${esc(wf.from)}"></label><label>取得日(まで)<input type="date" data-wf="to" value="${esc(wf.to)}"></label></div>${pick('az', '頭文字', [['', 'すべて'], ...W.AZ.map(x => [x, x.replace('-', '〜')])])}<button data-act="wclear">しぼり込みを解く</button></details>
   <section class="hero"><h2>${esc(rangeName())}</h2><div class="row"><span><b class="big">${c.kept}</b> / ${n}語が定着</span><b class="big fix">${n ? Math.round(c.kept / n * 100) : 0}<small>%</small></b></div>
   ${n ? `<div class="kept" aria-hidden="true">${bar.filter(([k]) => c[k]).map(([k, v]) => `<i style="flex:${c[k]};background:${v}"></i>`).join('')}</div><p class="legend">${bar.map(([k, v]) => `<span><i style="background:${v}"></i>${W.STATES[k]} ${c[k]}</span>`).join('')}</p>
-  <h2>この範囲でレベルチェックテスト</h2><div class="row">${sizes.map(x => `<button data-act="check" data-v="${x}">${x}問・${W.checkMinutes(x)}分</button>`).join('')}</div>` : '<p>この範囲の単語はありません。</p>'}</section>
+  <h2>この範囲でレベルチェックテスト</h2><div class="row">${sizes.map(x => `<button data-act="check" data-v="${x}">${x}問・${W.checkMinutes(x)}分</button>`).join('')}</div>${tried ? `<h2>この範囲でチャレンジ・リスニング</h2><p class="sub">完成 ${fin.length}語、うち⭐︎ ${fin.filter(w => w.listen).length}語${near ? `。あとチャレンジだけで完成する語が${near}語あります` : ''}</p><div class="row"><button data-act="option" data-v="spell">チャレンジ<br>${tried}問・${W.optionMinutes(tried)}分</button><button data-act="option" data-v="listen" ${canSpeak ? '' : 'disabled'}>リスニング<br>${tried}問・${W.optionMinutes(tried)}分</button></div>` : ''}` : '<p>この範囲の単語はありません。</p>'}</section>
   ${lack && cfg.key ? `<p>難易度か例文のない単語が${lack}語あります。<button data-act="fillwords" ${busy ? 'disabled' : ''}>${busy === 'fill' ? '作っています…' : `AIで補う(${Math.min(40, lack)}語)`}</button></p>` : ''}
   ${n ? `<p><button data-act="hide">${hideJa ? '意味を全部見せる' : '意味を隠す'}</button></p>` : ''}<div class="${hideJa ? 'hide' : ''}">${list.slice(0, wmax).map(wordCard).join('')}</div>${n > wmax ? `<p><button data-act="wmore">続きを見る(残り${n - wmax}語)</button></p>` : ''}
   <p><button data-act="go" data-v="sets" style="width:100%">写真を撮って単語を追加する</button></p>
-  <p class="sub">楕円は復習の進み具合です。期日に正解するたび1つ増え、間違えると空に戻ります。「定着」は、初めてテストした日の翌日以降に、いちばん新しい解答が正解だった語です。訳・例文・難易度はAIが付けた目安なので、Weblioのリンクで確かめてください。</p>
+  <p class="sub">4つの楕円は、復習の期日に正解した回数です。4回たまり、そのうち1回以上チャレンジ(つづり)に正解すると「完成」、リスニングにも正解すると「完成⭐︎」になります。意味を間違えると空に戻ります。チャレンジとリスニングの間違いでは減らず、翌日にもう一度出ます。「定着」は、初めてテストした日の翌日以降に、いちばん新しい解答が正解だった語です。訳・例文・難易度はAIが付けた目安なので、Weblioのリンクで確かめてください。</p>
   ${checks.length ? `<h2>レベルチェックの記録</h2>${checks.map(e => `<div class="turn row"><span>${md(e.d)}　${esc(e.title.replace('レベルチェック ', ''))}${e.lv ? `<br><span class="sub">${[1, 2, 3].filter(l => e.lv[l]).map(l => `${Q.LEVELS[l]} ${e.lv[l].join('/')}`).join('　')}</span>` : ''}</span><b class="fix">${e.score}/${e.total}</b></div>`).join('')}` : ''}
   ${rec.length ? `<h2>取り込みの記録</h2><p class="sub">取り込むたびに自動で残り${cfg.repo && cfg.token ? '、GitHubにも保存されます' : 'ます。いまはこの端末の中だけです。「設定」で保存先を決めると、GitHubにも残ります'}。</p>${cfg.repo && cfg.token ? '<p><button data-act="sync">いますぐGitHubに保存</button></p>' : ''}${rec.slice(0, 30).map(s => `<details><summary>${md(s.d)}　${esc(W.srcOf(s))}(${s.words.length}語)</summary><p class="sub">${s.photo ? '写真' : { url: 'URL', manual: '手入力' }[s.from] ?? esc((s.from ?? '手入力').toUpperCase())}${s.file ? `　${esc(s.file)}` : ''}<br>${s.words.slice(0, 12).map(w => esc(w.word)).join('、')}${s.words.length > 12 ? ' ほか' : ''}</p><button data-act="delset" data-v="${esc(s.id)}">この取り込みを削除</button></details>`).join('')}` : ''}`;
 }
@@ -514,8 +524,8 @@ const act = {
   skip() { if (S.current(sess).p === 'study' && !twice('skip', `まだ${mmss(S.remaining(sess, Date.now()))}残っています。進むなら、もう一度押してください`)) return; advance(); },
   quit() { if (twice('quit', '中断すると、このターンの残りは記録されません。終えるなら、もう一度押してください')) stop(); }, stop,
   hide: () => { hideJa = !hideJa; render(); }, peek: (v, el) => el.classList.toggle('show'),
-  retry: () => { sess.retry = { qs: questions(Q.shuffle([...new Set(sess.misses.filter(m => !m.free).map(m => m.q.item))])) }; if (!sess.retry.qs.length) sess.retry = null; keep(); render(); },
-  retrynext: () => { sess.retry.fb = null; if (!sess.retry.qs.length) { sess.retry = null; toast('全部できました'); } keep(); render(); },
+  retry: () => { sess.retry = { qs: questions(Q.shuffle([...new Set(sess.misses.filter(m => !m.free).map(m => m.q.item))]), false, undefined, {}, new Map(sess.misses.filter(m => m.q.form).map(m => [m.q.item, m.q.form]))) }; if (!sess.retry.qs.length) sess.retry = null; keep(); render(); if (sess.retry) hear(sess.retry.qs[0]); },
+  retrynext: () => { sess.retry.fb = null; if (!sess.retry.qs.length) { sess.retry = null; toast('全部できました'); } keep(); render(); if (sess.retry) hear(sess.retry.qs[0]); },
   grade: gradeOne, self: (v, el) => { const e = all.find(x => x.id === v); log({ k: 'grade', ref: v, item: e.item, skill: e.skill, subject: e.subject, who: e.who, score: +el.dataset.s, by: 'self' }); render(); },
   point: (v, el) => { const n = $(`#pt-${v}`).value; if (n === '' || !(+n >= 0 && +n <= 100)) return toast('0から100までの点数を入れてください'); act.self(v, { dataset: { s: Math.round(+n) } }); },
   make: createSet, weak: v => start([{ m: 'weak:' + v }], null), solve: v => start([{ m: 'set:' + v }], false), plan: v => { if (cfg.turns.length >= 6) return toast('ターンは6つまでです。先に1つ外してください'); cfg.turns.push({ m: 'set:' + v }); save(); toast('今日のターンに足しました'); },
@@ -528,6 +538,7 @@ const act = {
   wsave(v) { const g = id => $('#' + id).value.trim(); if (!g('eja')) return toast('意味を入れてください'); log({ k: 'word', w: v, ja: g('eja'), ex: g('eex'), exja: g('eexja'), ...(g('elv') && { level: +g('elv') }) }); editW = false; render(); toast('直しました'); doSync(); },
   wdel: v => { if (!twice('w' + v, 'ボクタンから外すなら、もう一度押してください')) return; log({ k: 'word', w: v, del: true }); openW = ''; render(); doSync(); },
   check(v) { const own = W.pickCheck(W.narrow(bokutan(), wf), +v); if (!own.length) return; const lvs = Object.fromEntries(own.map(w => [w.ids[0], w.level]).filter(x => x[1])); start([{ m: 'check', r: 'check', title: `レベルチェック ${rangeName()}`, ids: own.map(w => w.ids[0]), lvs, plan: { study: 0, test: W.checkMinutes(own.length), quick: true } }], null); },
+  option(k) { const own = W.pickOption(W.narrow(bokutan(), wf), k), name = k === 'spell' ? 'チャレンジ' : 'リスニング'; if (!own.length) return; start([{ m: 'opt', r: 'opt:' + k, title: `${name} ${rangeName()}`, ids: own.map(w => w.ids[0]), plan: { study: 0, test: W.optionMinutes(own.length), opt: k } }], null); if (sess.quiz) hear(sess.quiz.qs[0]); },
   addtime: () => { cfg.schedule.push({ id: uid(), time: '19:00', days: [0, 1, 2, 3, 4, 5, 6] }); save(); render(); }, deltime: v => { cfg.schedule.splice(v, 1); save(); render(); },
   backup: () => navigator.clipboard.writeText(pack(cfg)).then(() => toast('ひかえをコピーしました。自分だけが見られる場所に保管してください'), () => toast('コピーできませんでした。もう一度押してください')),
   restore() { const c = unpack($('#restore').value); if (!c) return toast('ひかえを読み取れません。全体をコピーしたか確かめてください'); Object.assign(cfg, c, { min: { ...cfg.min, ...c.min } }); if (!cfg.turns.length) cfg.turns = DEF.turns; viewer = cfg.who; save(); render(); toast('設定を戻しました'); doSync(); },
@@ -543,6 +554,7 @@ document.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
   if (d.turn) { const t = cfg.turns[d.turn]; t[d.f] = el.value.trim(); if (d.f !== 'm') delete t.vid; save(); }
   else if (el.id === 'wfile') addFile(el.files[0]);
+  else if (d.opt) { cfg[d.opt] = el.checked; save(); render(); }
   else if (d.wf) { wf[d.wf] = el.value; wmax = 50; render(); }
   else if (el.id === 'wauto') { cfg.manualAdd = !el.checked; save(); }
   else if (d.add === 'src') { add.src = el.value; render(); }
