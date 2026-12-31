@@ -1,0 +1,652 @@
+[
+ {
+  "id": "food",
+  "title": "Buying Less, Wasting Less",
+  "theme": "食品ロス",
+  "passage": "Many families throw away food that could still be eaten. When people shop while they are hungry, they tend to buy more than they need. Large packages look like a good deal, but the savings disappear if half of the food goes bad. One simple way to avoid this is to check the refrigerator before leaving home. What matters is not how much we buy but how much of it we actually eat. Planning meals for the week can also reduce the amount of garbage. Although it takes a few minutes, the effort is worth it. The less food we throw away, the more money we have left for other things. In addition, using leftovers may encourage people to try new recipes.",
+  "blanks": [
+   {
+    "word": "avoid",
+    "answer": "avoid",
+    "ja": "〜を避ける",
+    "explain": "this は「食べ物を傷ませて損をすること」。悪いことを避ける方法を述べる文なので avoid が合う。",
+    "wrong": {
+     "allow": "「〜を許す」。食べ物を傷ませるのを許す方法では、話が逆になる。",
+     "achieve": "「〜を達成する」。目標など、望ましいものを目的語にとる。",
+     "describe": "「〜を描写する」。冷蔵庫を確かめることは、描写する方法にはならない。"
+    }
+   },
+   {
+    "word": "reduce",
+    "answer": "reduce",
+    "ja": "〜を減らす",
+    "explain": "reduce the amount of 〜 で「〜の量を減らす」。also があるので、前と同じくむだを減らす工夫が続く。",
+    "wrong": {
+     "improve": "「〜を改善する」。質や能力に使い、「ごみの量」は目的語に合わない。",
+     "include": "「〜を含む」。献立を立てることが、ごみの量を含むことはない。",
+     "discover": "「〜を発見する」。計画の効果を述べる文に合わない。"
+    }
+   },
+   {
+    "word": "effort",
+    "answer": "effort",
+    "ja": "努力、手間",
+    "explain": "直前の「数分かかる」を受けて、その手間をかける価値がある、という流れ。be worth it は「それだけの価値がある」。",
+    "wrong": {
+     "climate": "「気候」。数分かかるという内容を受けられない。",
+     "disease": "「病気」。価値があるという述語に合わない。",
+     "population": "「人口」。献立の話と関係がない。"
+    }
+   },
+   {
+    "word": "encourage",
+    "answer": "encourage",
+    "ja": "〜を促す",
+    "explain": "encourage 人 to do で「人が〜するよう促す」。後ろの people to try が手がかり。",
+    "wrong": {
+     "prevent": "「〜を妨げる」。prevent 人 from doing の形をとり、to do は続かない。",
+     "explain": "「〜を説明する」。explain 人 to do の形はない。",
+     "provide": "「〜を与える」。provide 人 with 物 の形をとる。"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "text": "What matters is not how much we buy but how much of it we actually eat.",
+    "answer": "大切なのは、私たちがどれだけ買うかではなく、そのうちどれだけを実際に食べるかである。",
+    "explain": "①What matters「大切なこと」が主語(関係代名詞 what、matter は「重要である」)。②not A but B「AではなくB」。③it は買った食べ物を指す。"
+   },
+   {
+    "text": "The less food we throw away, the more money we have left for other things.",
+    "answer": "捨てる食べ物が少なければ少ないほど、ほかのことに使えるお金が多く残る。",
+    "explain": "①The 比較級 〜, the 比較級 …「〜すればするほど…」。②throw away「捨てる」。③have 〜 left「〜が残っている」。left を「左」や「去る」としない。"
+   }
+  ],
+  "ja": "多くの家庭が、まだ食べられる食べ物を捨てている。空腹のときに買い物をすると、必要以上に買いがちだ。大きなパックは得に見えるが、半分が傷めば節約分は消えてしまう。これを避ける簡単な方法の一つは、家を出る前に冷蔵庫を確かめることだ。大切なのは、どれだけ買うかではなく、そのうちどれだけを実際に食べるかである。1週間の献立を立てることも、ごみの量を減らせる。数分はかかるが、その手間には価値がある。捨てる食べ物が少ないほど、ほかのことに使えるお金が多く残る。さらに、残り物を使うことで、新しい料理に挑戦したくなるかもしれない。"
+ },
+ {
+  "id": "sleep",
+  "title": "Sleep Before the Test",
+  "theme": "睡眠と学習",
+  "passage": "Staying up all night before a test may seem like a good idea, but it rarely works well. Sleep gives the brain time to organize what we have learned during the day. Without enough sleep, students find it difficult to remember even the things they studied hard. Lack of sleep can also affect our mood, making us angry or worried over small matters. Experts often suggest going to bed at the same time every night. It is also helpful to put your phone in another room, because its light and messages can keep you awake. These habits may seem small, but it is by repeating them every day that we can improve our health. Sleep is not lost time; it is a necessary part of learning.",
+  "blanks": [
+   {
+    "word": "affect",
+    "answer": "affect",
+    "ja": "〜に影響を与える",
+    "explain": "affect our mood で「気分に影響する」。後ろの making us angry or worried が、その影響の中身。",
+    "wrong": {
+     "borrow": "「〜を借りる」。気分は借りられない。",
+     "solve": "「〜を解決する」。問題や謎を目的語にとる。",
+     "produce": "「〜を生産する」。睡眠不足が気分そのものを作り出す、とは言わない。"
+    }
+   },
+   {
+    "word": "suggest",
+    "answer": "suggest",
+    "ja": "〜を提案する",
+    "explain": "suggest doing で「〜することを勧める」。後ろの going が手がかり。suggest to do とはしない。",
+    "wrong": {
+     "refuse": "「〜を断る」。refuse to do の形をとり、doing は続かない。",
+     "forgive": "「〜を許す」。同じ時刻に寝ることは、許す対象ではない。",
+     "receive": "「〜を受け取る」。専門家が助言する流れに合わない。"
+    }
+   },
+   {
+    "word": "habit",
+    "answer": "habits",
+    "ja": "習慣",
+    "explain": "These は、毎晩同じ時刻に寝ることと、電話を別の部屋に置くことを指す。毎日くり返すものなので habits。",
+    "wrong": {
+     "diseases": "「病気」。前の2つの行動を言いかえられない。",
+     "governments": "「政府」。前の内容と関係がない。",
+     "languages": "「言語」。前の内容と関係がない。"
+    }
+   },
+   {
+    "word": "necessary",
+    "answer": "necessary",
+    "ja": "必要な",
+    "explain": "not A; it is B の対比。「失われた時間ではなく、学習に必要な一部だ」となる。",
+    "wrong": {
+     "polite": "「礼儀正しい」。人や言葉づかいに使う。",
+     "anxious": "「心配して」。人の気持ちを表し、part of learning を修飾しない。",
+     "guilty": "「有罪の、後ろめたい」。人について使う。"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "text": "Without enough sleep, students find it difficult to remember even the things they studied hard.",
+    "answer": "十分な睡眠がなければ、生徒は、熱心に勉強したことでさえ思い出すのが難しいと感じる。",
+    "explain": "①Without 〜「〜がなければ」。②find it difficult to do の it は形式目的語で、to remember 以下を指す。③the things (that) they studied は関係代名詞の省略。"
+   },
+   {
+    "text": "it is by repeating them every day that we can improve our health",
+    "answer": "私たちが健康を改善できるのは、それらを毎日くり返すことによってである。",
+    "explain": "①It is 〜 that … の強調構文。by repeating them every day が強調されている。②them は These habits を指す。「それは〜である」と訳すと、強調が伝わらない。"
+   }
+  ],
+  "ja": "試験の前に徹夜するのはよい考えに思えるかもしれないが、うまくいくことはめったにない。睡眠は、日中に学んだことを整理する時間を脳に与える。十分な睡眠がなければ、熱心に勉強したことでさえ思い出すのが難しくなる。睡眠不足は気分にも影響し、小さなことで怒ったり心配したりするようになる。専門家はよく、毎晩同じ時刻に寝ることを勧める。電話を別の部屋に置くのも役に立つ。光や通知で目がさえてしまうからだ。こうした習慣は小さく見えるが、毎日くり返すことによってこそ、健康を改善できる。睡眠は失われた時間ではなく、学習に必要な一部なのだ。"
+ },
+ {
+  "id": "repair",
+  "title": "The Repair Café",
+  "theme": "修理カフェ",
+  "passage": "In 2009, a small event was held in Amsterdam. Neighbors brought broken lamps, clothes, and toys, and volunteers helped repair them for free. This was the first \"repair café,\" and the idea has since spread to many countries. Visitors are not simply customers who leave their things and come back later. Instead, they sit next to a volunteer and learn how to fix the item themselves. In this way, they gain useful knowledge. The cafés also help people in a community get to know one another. Older people who are good at sewing or woodworking are proud to share their skills. Moreover, trying to fix something makes us think twice before we throw it away. Such a change in attitude may be the most valuable result of all.",
+  "blanks": [
+   {
+    "word": "knowledge",
+    "answer": "knowledge",
+    "ja": "知識",
+    "explain": "gain knowledge「知識を得る」はよく使う組み合わせ。前の文の learn how to fix を言いかえている。",
+    "wrong": {
+     "poverty": "「貧困」。useful とも gain とも合わない。",
+     "weather": "「天気」。得るものではない。",
+     "traffic": "「交通」。直し方を学ぶ話と関係がない。"
+    }
+   },
+   {
+    "word": "proud",
+    "answer": "proud",
+    "ja": "誇りに思って",
+    "explain": "be proud to do で「〜することを誇りに思う」。得意な技能を人に伝える場面に合う。",
+    "wrong": {
+     "similar": "「似ている」。similar to のあとは名詞で、share は続かない。",
+     "familiar": "「よく知られた、詳しい」。be familiar with 〜 / to 人 の形をとり、to do は続かない。",
+     "common": "「よくある」。人を主語にして to do を続けない。"
+    }
+   },
+   {
+    "word": "attitude",
+    "answer": "attitude",
+    "ja": "態度、考え方",
+    "explain": "a change in attitude で「考え方の変化」。直前の「捨てる前によく考えるようになる」を受ける。",
+    "wrong": {
+     "climate": "「気候」。物を捨てる前に考えることを、言いかえられない。",
+     "population": "「人口」。人の数の話はしていない。",
+     "temperature": "「温度」。前の文の内容を受けられない。"
+    }
+   },
+   {
+    "word": "valuable",
+    "answer": "valuable",
+    "ja": "価値のある",
+    "explain": "the most valuable result で「最も価値のある成果」。知識や交流より大きい成果だ、とまとめている。",
+    "wrong": {
+     "patient": "「忍耐強い」。人に使う語で、result に合わない。",
+     "anxious": "「心配して」。人の気持ちを表す。",
+     "thirsty": "「のどが渇いた」。人や動物に使う。"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "text": "Visitors are not simply customers who leave their things and come back later.",
+    "answer": "来る人は、ただ物を預けてあとで取りに戻るだけの客ではない。",
+    "explain": "①not simply 〜「単に〜というわけではない」。②who 以下は customers を説明し、leave と come back が and で並ぶ。③この leave は「置いていく、預ける」。"
+   },
+   {
+    "text": "trying to fix something makes us think twice before we throw it away",
+    "answer": "何かを直そうとすることで、私たちはそれを捨てる前によく考えるようになる。",
+    "explain": "①主語は動名詞句 trying to fix something。②make 人 do「人に〜させる」。無生物主語なので「〜することで、私たちは…する」と訳すと自然。③think twice「よく考える、考え直す」。"
+   }
+  ],
+  "ja": "2009年、アムステルダムで小さな催しが開かれた。近所の人が壊れたランプや服、おもちゃを持ち寄り、ボランティアが無料で修理を手伝った。これが最初の「修理カフェ」で、この考えはその後多くの国に広まった。来る人は、ただ物を預けてあとで取りに戻るだけの客ではない。ボランティアの隣に座り、自分で直す方法を学ぶ。こうして、役に立つ知識を得る。カフェは地域の人が知り合うのにも役立つ。裁縫や木工が得意な年配の人は、技能を伝えることを誇りに思っている。さらに、何かを直そうとすることで、捨てる前によく考えるようになる。こうした考え方の変化が、何より価値のある成果かもしれない。"
+ },
+ {
+  "id": "tourism",
+  "title": "When Visitors Come",
+  "theme": "観光と住民",
+  "passage": "The number of tourists visiting famous old towns has increased rapidly in recent years. Tourists bring money and jobs, so many shop owners welcome them. For people who live there, however, daily life can become difficult. Buses are sometimes so crowded that residents cannot get to work on time. Some residents feel that the streets they have used since childhood no longer belong to them. To solve this problem, some cities limit the number of visitors at popular spots, and others collect a small tax. Visitors, too, are responsible for the places they enjoy. Learning a few local rules before the trip is one of the easiest ways to show respect. With a little care on both sides, tourism can be a benefit to everyone.",
+  "blanks": [
+   {
+    "word": "increase",
+    "answer": "increased",
+    "ja": "増える",
+    "explain": "後ろに「バスが混みすぎる」「人数を制限する」とあるので、観光客は増えている。The number of 〜 が主語なので has。",
+    "wrong": {
+     "decreased": "「減った」。バスが混む、人数を制限するという後ろの内容と逆になる。",
+     "explained": "「説明した」。数は説明する側にならない。",
+     "invented": "「発明した」。数を主語にとれない。"
+    }
+   },
+   {
+    "word": "solve",
+    "answer": "solve",
+    "ja": "〜を解決する",
+    "explain": "solve a problem「問題を解決する」はよく使う組み合わせ。後ろに解決策が2つ続く。",
+    "wrong": {
+     "cause": "「〜を引き起こす」。人数の制限は、問題を起こすためにするものではない。",
+     "borrow": "「〜を借りる」。問題は借りられない。",
+     "expect": "「〜を予期する」。制限や税の目的に合わない。"
+    }
+   },
+   {
+    "word": "responsible",
+    "answer": "responsible",
+    "ja": "責任がある",
+    "explain": "be responsible for 〜「〜に責任がある」。too があり、都市だけでなく観光客にも責任があると述べている。",
+    "wrong": {
+     "available": "「利用できる」。観光客が場所のために利用できる、では意味が通らない。",
+     "similar": "「似ている」。similar to の形をとる。",
+     "obvious": "「明らかな」。人を主語にして for 〜 と続けない。"
+    }
+   },
+   {
+    "word": "benefit",
+    "answer": "benefit",
+    "ja": "利益、恩恵",
+    "explain": "be a benefit to 〜「〜のためになる」。「少し気をつければ」に続くので、よい結果になる。",
+    "wrong": {
+     "burden": "「負担」。「双方が気をつければ」という前置きと逆の結果になる。",
+     "disease": "「病気」。観光を言いかえる語にならない。",
+     "shortage": "「不足」。a shortage of 〜 の形で使い、ここでは意味が通らない。"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "text": "Some residents feel that the streets they have used since childhood no longer belong to them.",
+    "answer": "子どものころから使ってきた通りが、もはや自分たちのものではないと感じている住民もいる。",
+    "explain": "①Some 〜「〜する人もいる」。②the streets (which) they have used since childhood が that 節の主語で、動詞は belong。③no longer「もはや〜ない」、belong to「〜のものである」。"
+   },
+   {
+    "text": "Learning a few local rules before the trip is one of the easiest ways to show respect.",
+    "answer": "旅行の前に現地の決まりをいくつか知っておくことは、敬意を示す最も簡単な方法の一つである。",
+    "explain": "①主語は動名詞句 Learning 〜 the trip で、動詞は is。②one of the 最上級+複数名詞「最も〜な…の一つ」。③ways to do「〜する方法」。"
+   }
+  ],
+  "ja": "有名な古い町を訪れる観光客の数は、近年急速に増えている。観光客はお金と仕事をもたらすので、歓迎する店主は多い。しかし、そこに住む人にとっては、日々の生活が難しくなることがある。バスが混みすぎて、住民が時間どおりに仕事に行けないこともある。子どものころから使ってきた通りが、もはや自分たちのものではないと感じる住民もいる。この問題を解決するため、人気の場所の人数を制限する都市もあれば、少額の税を集める都市もある。観光客にも、自分が楽しむ場所への責任がある。旅行の前に現地の決まりをいくつか知っておくことは、敬意を示す最も簡単な方法の一つだ。双方が少し気をつければ、観光はすべての人のためになりうる。"
+ },
+ {
+  "id": "mistakes",
+  "title": "Learning from Mistakes",
+  "theme": "外国語と間違い",
+  "passage": "Many students are anxious about making mistakes when they speak English. They stay silent until they can build a perfect sentence in their heads. Unfortunately, by the time the sentence is ready, the others are already talking about something else. The students who improve fastest are often those who are not afraid of being corrected. When they make an error, they listen to how other people say the same thing and try again. After all, communication is about sharing ideas, not about speaking without errors. Most listeners are patient and will wait if they see that you are trying. It is not until we actually use a word that it becomes part of our own language. So consider each mistake a useful sign that shows you what to learn next.",
+  "blanks": [
+   {
+    "word": "anxious",
+    "answer": "anxious",
+    "ja": "心配して",
+    "explain": "be anxious about 〜「〜を心配している」。次の「完璧な文ができるまで黙っている」が、その結果。",
+    "wrong": {
+     "similar": "「似ている」。similar to の形をとり、about は続かない。",
+     "available": "「利用できる」。間違いについて利用できる、では意味が通らない。",
+     "necessary": "「必要な」。人を主語にして about 〜 と続けない。"
+    }
+   },
+   {
+    "word": "communication",
+    "answer": "communication",
+    "ja": "意思の伝達",
+    "explain": "「考えを分かち合うことであって、間違えずに話すことではない」という説明が、伝え合うことの定義になっている。",
+    "wrong": {
+     "population": "「人口」。考えを分かち合うことではない。",
+     "agriculture": "「農業」。会話の話と関係がない。",
+     "pollution": "「汚染」。会話の話と関係がない。"
+    }
+   },
+   {
+    "word": "patient",
+    "answer": "patient",
+    "ja": "忍耐強い",
+    "explain": "後ろの will wait「待ってくれる」が手がかり。名詞の「患者」ではなく形容詞。",
+    "wrong": {
+     "obvious": "「明らかな」。人の性格を表さない。",
+     "convenient": "「便利な」。物や時間に使い、人を主語にとらない。",
+     "temporary": "「一時的な」。待ってくれる理由にならない。"
+    }
+   },
+   {
+    "word": "consider",
+    "answer": "consider",
+    "ja": "〜を…とみなす",
+    "explain": "consider O C「OをCとみなす」。each mistake がO、a useful sign がC。",
+    "wrong": {
+     "prevent": "「〜を妨げる」。each mistake のあとに a useful sign を続ける形をとらない。",
+     "describe": "「〜を描写する」。「…として」と言うには describe O as C と as が要る。",
+     "suffer": "「〜をこうむる」。O C の形をとらない。"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "text": "The students who improve fastest are often those who are not afraid of being corrected.",
+    "answer": "最も速く上達する生徒は、多くの場合、間違いを直されることを恐れない生徒である。",
+    "explain": "①who improve fastest が The students を修飾し、文の動詞は are。②those who 〜「〜する人々」。ここでは生徒。③being corrected は動名詞の受け身「直されること」。"
+   },
+   {
+    "text": "It is not until we actually use a word that it becomes part of our own language.",
+    "answer": "単語は、実際に使ってみて初めて、自分自身の言葉の一部になる。",
+    "explain": "①It is not until 〜 that …「〜して初めて…する」。前から「〜までは…ない」と直訳しても誤りではないが、「初めて」と訳すと自然。②that のあとの it は a word を指す。"
+   }
+  ],
+  "ja": "英語を話すとき、間違えることを心配する生徒は多い。頭の中で完璧な文ができるまで黙っている。残念ながら、文ができたころには、ほかの人はもう別の話をしている。最も速く上達するのは、多くの場合、直されることを恐れない生徒だ。間違えると、ほかの人が同じことをどう言うかを聞き、もう一度試す。結局、意思の伝達とは考えを分かち合うことであって、間違えずに話すことではない。聞き手の多くは忍耐強く、努力していると分かれば待ってくれる。単語は、実際に使ってみて初めて自分の言葉の一部になる。だから、一つ一つの間違いを、次に何を学べばよいかを示す役に立つ印だと考えよう。"
+ },
+ {
+  "id": "trees",
+  "title": "Trees in the City",
+  "theme": "街の木",
+  "passage": "On a hot summer day, a street with trees feels much cooler than one without them. Trees provide shade, and the water that leaves their leaves cools the air. For these reasons, many cities are planting more trees. However, planting is only the beginning. Young trees must be watered regularly for the first few years, or many of them will die. Since cities do not always have sufficient money for this work, some ask residents to look after the trees near their homes. People who take part often develop an interest in nature, and they also get to know their neighbors. A tree planted today may give shade to people who have not been born yet. Caring for one gives us a good opportunity to think about the future.",
+  "blanks": [
+   {
+    "word": "provide",
+    "answer": "provide",
+    "ja": "〜を与える、提供する",
+    "explain": "provide shade「日陰を作る」。前の文の「木のある通りは涼しい」の理由になる。",
+    "wrong": {
+     "refuse": "「〜を断る」。木が日陰を断る、では涼しい理由にならない。",
+     "borrow": "「〜を借りる」。木は日陰を借りない。",
+     "forgive": "「〜を許す」。日陰は許す対象ではない。"
+    }
+   },
+   {
+    "word": "sufficient",
+    "answer": "sufficient",
+    "ja": "十分な",
+    "explain": "not always have sufficient money「いつも十分なお金があるとは限らない」。だから住民に頼む、という流れ。",
+    "wrong": {
+     "reluctant": "「気が進まない」。人の気持ちを表し、money を修飾しない。",
+     "inevitable": "「避けられない」。お金を修飾しても意味が通らない。",
+     "polite": "「礼儀正しい」。人や態度に使う。"
+    }
+   },
+   {
+    "word": "develop",
+    "answer": "develop",
+    "ja": "(興味など)を持つようになる",
+    "explain": "develop an interest in 〜「〜に興味を持つようになる」。develop は「発展させる」のほか、少しずつ生じる場合にも使う。",
+    "wrong": {
+     "solve": "「〜を解決する」。問題や謎を目的語にとる。",
+     "invent": "「〜を発明する」。興味は発明するものではない。",
+     "waste": "「〜をむだにする」。参加者によいことが起きる、という流れに合わない。"
+    }
+   },
+   {
+    "word": "opportunity",
+    "answer": "opportunity",
+    "ja": "機会",
+    "explain": "a good opportunity to do「〜するよい機会」。give 人 an opportunity の形もよく使う。",
+    "wrong": {
+     "population": "「人口」。good とも to think とも結びつかない。",
+     "disease": "「病気」。よいことを述べる文に合わない。",
+     "shortage": "「不足」。a shortage of 〜 の形で使う。"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "text": "Young trees must be watered regularly for the first few years, or many of them will die.",
+    "answer": "若い木は最初の数年間、定期的に水をやらなければならない。そうしないと、その多くが枯れてしまう。",
+    "explain": "①must be watered は受け身。water は動詞で「水をやる」。②must 〜, or …「〜しなければならない、さもないと…」。③many of them の them は Young trees。"
+   },
+   {
+    "text": "A tree planted today may give shade to people who have not been born yet.",
+    "answer": "今日植えられた木は、まだ生まれていない人々に日陰を与えるかもしれない。",
+    "explain": "①planted today は A tree を後ろから修飾する過去分詞句で、文の動詞は may give。②give 物 to 人。③who 以下は people を修飾し、have not been born yet は「まだ生まれていない」。"
+   }
+  ],
+  "ja": "暑い夏の日、木のある通りは、ない通りよりずっと涼しく感じる。木は日陰を作り、葉から出る水分が空気を冷やす。こうした理由で、多くの都市が木を増やしている。しかし、植えることは始まりにすぎない。若い木は最初の数年間、定期的に水をやらなければ、多くが枯れてしまう。都市にはこの作業のための十分なお金がいつもあるとは限らないので、家の近くの木の世話を住民に頼むところもある。参加した人は自然に興味を持つようになることが多く、近所の人とも知り合いになる。今日植えた木は、まだ生まれていない人に日陰を与えるかもしれない。木の世話は、未来について考えるよい機会になる。"
+ },
+ {
+  "id": "reviews",
+  "title": "Can We Trust Reviews?",
+  "theme": "ネットの口コミ",
+  "passage": "Before buying something online, many of us read reviews written by other customers. However, reviews do not always reflect the real quality of a product. Some are written by people who were paid to praise it, and others by customers who were simply in a bad mood. The fact that a product has thousands of good reviews does not mean that it is right for you. We should also look for evidence, such as photos taken by users. Another useful question is who wrote the review and for what purpose. A little doubt can keep us from buying things that we will soon regret. In the end, reviews can help us, but they cannot determine what we really need.",
+  "blanks": [
+   {
+    "word": "reflect",
+    "answer": "reflect",
+    "ja": "〜を反映する",
+    "explain": "reflect the real quality「本当の質を反映する」。次の文に、反映しない理由が2つ続く。",
+    "wrong": {
+     "persuade": "「〜を説得する」。人を目的語にとる。",
+     "threaten": "「〜を脅かす」。後ろの理由とつながらない。",
+     "undergo": "「(変化や手術)を受ける」。質を目的語にとらない。"
+    }
+   },
+   {
+    "word": "evidence",
+    "answer": "evidence",
+    "ja": "証拠",
+    "explain": "such as photos「写真のような」が具体例。写真は、口コミが本当かを確かめる証拠になる。",
+    "wrong": {
+     "poverty": "「貧困」。写真はその例にならない。",
+     "discipline": "「規律」。写真はその例にならない。",
+     "trade": "「貿易、取引」。写真はその例にならない。"
+    }
+   },
+   {
+    "word": "purpose",
+    "answer": "purpose",
+    "ja": "目的",
+    "explain": "for what purpose「何の目的で」。お金をもらって書いた人がいる、という前の内容とつながる。",
+    "wrong": {
+     "climate": "「気候」。for what climate では意味が通らない。",
+     "population": "「人口」。書いた理由を尋ねる文にならない。",
+     "disease": "「病気」。書いた理由を尋ねる文にならない。"
+    }
+   },
+   {
+    "word": "determine",
+    "answer": "determine",
+    "ja": "〜を決定する",
+    "explain": "「助けにはなるが、本当に必要なものを決めることはできない」。but の前後が対比になっている。",
+    "wrong": {
+     "suffer": "「〜をこうむる」。損害や苦痛を目的語にとる。",
+     "accompany": "「〜に同行する」。what we need を目的語にとれない。",
+     "borrow": "「〜を借りる」。口コミは何かを借りない。"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "text": "The fact that a product has thousands of good reviews does not mean that it is right for you.",
+    "answer": "ある商品によい口コミが何千件もあるという事実は、それがあなたに合っているという意味ではない。",
+    "explain": "①The fact that 〜 の that は同格「〜という事実」。②主語が長く、動詞は does not mean。③it は a product を指し、be right for 〜 は「〜に合っている」。"
+   },
+   {
+    "text": "A little doubt can keep us from buying things that we will soon regret.",
+    "answer": "少し疑うことで、すぐに後悔するような物を買わずにすむことがある。",
+    "explain": "①keep 人 from doing「人が〜するのを防ぐ」。無生物主語なので「〜のおかげで…せずにすむ」と訳すと自然。②A little は「少しの」。little(ほとんどない)と区別する。③that 以下は things を修飾する。"
+   }
+  ],
+  "ja": "ネットで何かを買う前に、多くの人がほかの客の口コミを読む。しかし、口コミがいつも商品の本当の質を反映しているとは限らない。ほめるためにお金をもらった人が書いたものもあれば、ただ機嫌が悪かった客が書いたものもある。よい口コミが何千件もあるからといって、その商品が自分に合っているとは限らない。利用者が撮った写真のような証拠も探すべきだ。だれが何の目的で書いたのかも、役に立つ問いである。少し疑えば、すぐに後悔する物を買わずにすむ。結局、口コミは助けにはなるが、私たちに本当に必要なものを決めることはできない。"
+ },
+ {
+  "id": "braille",
+  "title": "Six Small Dots",
+  "theme": "点字を作った少年",
+  "passage": "Louis Braille was born in a small French town in 1809. As a young child, he lost his sight after an accident. At his school for the blind in Paris, there were only a few books that students could read by touch. Then he learned about a system of raised dots that had been invented so that messages could be read in the dark. The idea was clever, but the system was too complicated to be used for everyday reading. Braille worked hard to improve it, and while still a teenager he created a simpler code with only six dots. Other students soon recognized its value. Thanks to his work, people who cannot see are able not only to read but also to write by themselves. Today his code is used in many languages.",
+  "blanks": [
+   {
+    "word": "invent",
+    "answer": "invented",
+    "ja": "〜を発明する",
+    "explain": "a system を説明する受け身。「暗い所で読めるように発明された仕組み」となる。so that は目的を表す。",
+    "wrong": {
+     "forgiven": "「許された」。仕組みは許す対象ではない。",
+     "persuaded": "「説得された」。人を目的語にとる動詞。",
+     "suffered": "「こうむった」。仕組みが苦しめられる、では意味が通らない。"
+    }
+   },
+   {
+    "word": "improve",
+    "answer": "improve",
+    "ja": "〜を改良する",
+    "explain": "it は複雑すぎる仕組みを指す。その後「より簡単な符号を作った」とあるので、改良した。",
+    "wrong": {
+     "waste": "「〜をむだにする」。熱心に取り組んで簡単にした、という流れに合わない。",
+     "refuse": "「〜を断る」。使える符号を作った流れと合わない。",
+     "borrow": "「〜を借りる」。熱心に借りて簡単にした、では意味が通らない。"
+    }
+   },
+   {
+    "word": "recognize",
+    "answer": "recognized",
+    "ja": "〜を認める",
+    "explain": "recognize its value「その価値を認める」。ほかの生徒がよさに気づいた、という流れ。",
+    "wrong": {
+     "prevented": "「妨げた」。価値を妨げるとは言わない。",
+     "apologized": "「謝った」。自動詞なので、直後に目的語をとらない。",
+     "wasted": "「むだにした」。今も使われているという結びに合わない。"
+    }
+   },
+   {
+    "word": "language",
+    "answer": "languages",
+    "ja": "言語",
+    "explain": "be used in many languages「多くの言語で使われている」。符号は言語を書き表すためのもの。",
+    "wrong": {
+     "diseases": "「病気」。文字の符号が使われる先にならない。",
+     "opinions": "「意見」。文字の符号が使われる先にならない。",
+     "shortages": "「不足」。文字の符号が使われる先にならない。"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "text": "The idea was clever, but the system was too complicated to be used for everyday reading.",
+    "answer": "その発想は巧みだったが、仕組みが複雑すぎて、日常の読書には使えなかった。",
+    "explain": "①too 〜 to do「〜すぎて…できない」。②to be used は受け身の不定詞。③everyday(1語)は形容詞「日常の」。every day(毎日)と区別する。"
+   },
+   {
+    "text": "people who cannot see are able not only to read but also to write by themselves",
+    "answer": "目の見えない人々は、読むだけでなく、自分で書くこともできる。",
+    "explain": "①主語は people who cannot see で、動詞は are。②not only A but also B「AだけでなくBも」。to read と to write が並ぶ。③by themselves「自分で、独力で」。"
+   }
+  ],
+  "ja": "ルイ・ブライユは1809年、フランスの小さな町に生まれた。幼いころ、事故のあとで視力を失った。パリの盲学校には、触って読める本がわずかしかなかった。その後、暗い所で伝言を読めるように発明された、盛り上がった点の仕組みを知った。発想は巧みだったが、複雑すぎて日常の読書には使えなかった。ブライユは熱心に改良に取り組み、まだ10代のうちに、6つの点だけを使うより簡単な符号を作った。ほかの生徒はすぐにその価値を認めた。彼の仕事のおかげで、目の見えない人々は、読むだけでなく自分で書くこともできる。今日、彼の符号は多くの言語で使われている。"
+ },
+ {
+  "id": "apps",
+  "title": "Do We Still Need to Study?",
+  "theme": "翻訳アプリ",
+  "passage": "Translation apps have become so good that some people wonder whether we still need to study foreign languages. The apps are certainly convenient when we order food or ask the way. Yet they sometimes miss jokes, feelings, or the polite tone of a message. A sentence can be correct in grammar and still sound rude to the person who hears it. Studying a language also helps us understand the culture behind it. When we learn how people in another country greet each other or say no, we begin to see our own customs from a new perspective. The more familiar we become with another language, the better we understand our own. Apps are useful tools, but we should not rely on them for everything.",
+  "blanks": [
+   {
+    "word": "convenient",
+    "answer": "convenient",
+    "ja": "便利な",
+    "explain": "料理を注文したり道を尋ねたりするときに役立つ、という文。物を主語にして「便利だ」と言える。",
+    "wrong": {
+     "anxious": "「心配して」。人の気持ちを表し、アプリに使わない。",
+     "reluctant": "「気が進まない」。人の気持ちを表す。",
+     "thirsty": "「のどが渇いた」。人や動物に使う。"
+    }
+   },
+   {
+    "word": "culture",
+    "answer": "culture",
+    "ja": "文化",
+    "explain": "the culture behind it「その言語の背景にある文化」。次の文に、あいさつや断り方という具体例が続く。",
+    "wrong": {
+     "shortage": "「不足」。あいさつの仕方を言いかえられない。",
+     "disease": "「病気」。あいさつの仕方と関係がない。",
+     "poverty": "「貧困」。あいさつの仕方と関係がない。"
+    }
+   },
+   {
+    "word": "perspective",
+    "answer": "perspective",
+    "ja": "見方、視点",
+    "explain": "from a new perspective「新しい視点から」。see と組み合わせてよく使う。",
+    "wrong": {
+     "burden": "「負担」。from a new burden では意味が通らない。",
+     "revolution": "「革命」。物事を見る立場を表さない。",
+     "crisis": "「危機」。物事を見る立場を表さない。"
+    }
+   },
+   {
+    "word": "rely",
+    "answer": "rely",
+    "ja": "頼る",
+    "explain": "rely on 〜 for …「…を〜に頼る」。後ろの on が手がかり。便利だが頼りきるべきではない、という対比。",
+    "wrong": {
+     "occur": "「起こる」。出来事を主語にとる。",
+     "emerge": "「現れる」。on 〜 for と続けて「頼る」の意味にならない。",
+     "decline": "「衰える、断る」。on them for everything と続かない。"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "text": "A sentence can be correct in grammar and still sound rude to the person who hears it.",
+    "answer": "文は、文法的に正しくても、それを聞く人には失礼に聞こえることがある。",
+    "explain": "①can は可能性「〜することがある」。②and still「それでもなお」。be と sound が and で並ぶ。③sound+形容詞「〜に聞こえる」。it は A sentence を指す。"
+   },
+   {
+    "text": "The more familiar we become with another language, the better we understand our own.",
+    "answer": "別の言語に詳しくなればなるほど、自分自身の言語をよりよく理解する。",
+    "explain": "①The 比較級 〜, the 比較級 …「〜すればするほど…」。②もとの形は become familiar with 〜「〜に詳しくなる」。③our own のあとに language が省略されている。"
+   }
+  ],
+  "ja": "翻訳アプリはとても良くなり、まだ外国語を学ぶ必要があるのかと思う人もいる。料理を注文したり道を尋ねたりするとき、アプリは確かに便利だ。しかし、冗談や気持ち、伝言の丁寧な調子を見落とすことがある。文は、文法的に正しくても、聞く人には失礼に聞こえることがある。言語を学ぶことは、その背景にある文化を理解するのにも役立つ。別の国の人がどうあいさつし、どう断るかを学ぶと、自分たちの習慣を新しい視点から見るようになる。別の言語に詳しくなるほど、自分の言語をよりよく理解する。アプリは便利な道具だが、何でも頼るべきではない。"
+ },
+ {
+  "id": "resale",
+  "title": "Sold Out Again",
+  "theme": "転売と価格",
+  "passage": "When a popular product sells out, its price on resale sites often rises sharply. Some people buy the product not to use it but to sell it at a higher price. As a result, those who really want it have no choice but to pay far more than the original price. Companies try to prevent this in several ways. Some choose buyers by lottery, and others restrict the number of items that each customer can buy. Not everyone agrees, however. Some argue that a high price simply shows how much people want something. Whether such sales should be allowed is a question that has no simple answer. Still, the choices of each buyer matter. If nobody paid the high prices, the strategy of buying to resell would no longer work.",
+  "blanks": [
+   {
+    "word": "prevent",
+    "answer": "prevent",
+    "ja": "〜を防ぐ",
+    "explain": "this は、高い値段で転売されること。後ろの抽選と個数制限は、それを防ぐ方法。",
+    "wrong": {
+     "encourage": "「〜を促す」。抽選や個数制限は、転売を促さない。",
+     "celebrate": "「〜を祝う」。会社にとって望ましくないことなので合わない。",
+     "achieve": "「〜を達成する」。転売は会社の目標ではない。"
+    }
+   },
+   {
+    "word": "restrict",
+    "answer": "restrict",
+    "ja": "〜を制限する",
+    "explain": "restrict the number of 〜「〜の数を制限する」。抽選と並ぶ、買い占めを防ぐ方法。",
+    "wrong": {
+     "accompany": "「〜に同行する」。数を目的語にとらない。",
+     "imply": "「〜を暗に示す」。買い占めを防ぐ方法にならない。",
+     "forgive": "「〜を許す」。人やあやまちを目的語にとる。"
+    }
+   },
+   {
+    "word": "choice",
+    "answer": "choices",
+    "ja": "選択",
+    "explain": "次の文「だれも高い値段で買わなければ」が、買い手の選択の例。この matter は動詞「重要である」。",
+    "wrong": {
+     "diseases": "「病気」。買うかどうかの話を受けられない。",
+     "climates": "「気候」。買うかどうかの話を受けられない。",
+     "languages": "「言語」。買うかどうかの話を受けられない。"
+    }
+   },
+   {
+    "word": "strategy",
+    "answer": "strategy",
+    "ja": "戦略",
+    "explain": "the strategy of buying to resell「転売するために買うという戦略」。of は同格。",
+    "wrong": {
+     "poverty": "「貧困」。買って売るという行動を言いかえられない。",
+     "weather": "「天気」。買って売るという行動を言いかえられない。",
+     "disease": "「病気」。買って売るという行動を言いかえられない。"
+    }
+   }
+  ],
+  "lines": [
+   {
+    "text": "those who really want it have no choice but to pay far more than the original price",
+    "answer": "それを本当に欲しい人々は、元の値段よりはるかに多く支払うしかない。",
+    "explain": "①those who 〜「〜する人々」が主語で、動詞は have。②have no choice but to do「〜するしかない」。この but は「〜以外に」。③far は比較級 more を強める「はるかに」。"
+   },
+   {
+    "text": "Whether such sales should be allowed is a question that has no simple answer.",
+    "answer": "そのような販売が許されるべきかどうかは、簡単な答えのない問題である。",
+    "explain": "①Whether 〜 allowed「〜かどうか」が主語になる名詞節で、文の動詞は is。「〜であろうとなかろうと」とはしない。②should be allowed は受け身。③that 以下は a question を修飾する。"
+   }
+  ],
+  "ja": "人気の商品が売り切れると、転売サイトでの値段はしばしば急に上がる。使うためではなく、より高い値段で売るために買う人がいる。その結果、本当に欲しい人は、元の値段よりはるかに多く支払うしかない。会社はいくつかの方法でこれを防ごうとする。抽選で買い手を選ぶ会社もあれば、一人が買える数を制限する会社もある。しかし、全員が賛成しているわけではない。高い値段は、人々がどれだけ欲しがっているかを示しているだけだと言う人もいる。こうした販売が許されるべきかどうかは、簡単な答えのない問題だ。それでも、一人一人の買い手の選択は重要である。だれも高い値段で買わなければ、転売するために買うという戦略は、もう通用しなくなるだろう。"
+ }
+]

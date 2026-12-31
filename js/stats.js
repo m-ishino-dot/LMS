@@ -43,7 +43,7 @@ export function unkept(events, today, known, rnd = Math.random) {
 export function daily(events, today, n = 14) {
   const out = Array.from({ length: n }, (_, i) => ({ d: addDays(today, i - n + 1), min: 0, turns: 0, ok: 0, n: 0 }));
   const at = new Map(out.map(x => [x.d, x]));
-  for (const e of events) if (e.k === 'turn' && at.has(e.d)) { at.get(e.d).min += e.min; at.get(e.d).turns++; }
+  for (const e of events) if ((e.k === 'turn' || e.k === 'battle') && at.has(e.d)) { at.get(e.d).min += e.min; if (e.k === 'turn') at.get(e.d).turns++; }
   for (const a of scored(events)) if (at.has(a.d)) { at.get(a.d).n++; at.get(a.d).ok += a.ok; }
   return out;
 }

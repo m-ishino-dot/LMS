@@ -1,5 +1,5 @@
 import * as St from './store.js'; import * as Q from './quiz.js'; import * as S from './session.js'; import * as Stat from './stats.js';
-import { dayOf, buildCards, cumulativeItems, planReview, reviewMinutes } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet, gradeFree, makePhotoSet, makeUsage } from './ai.js'; import * as Dict from './dict.js'; import { PHOTO, plan as photoPlan, split, shrink, finalPlan } from './photo.js';
+import { dayOf, buildCards, cumulativeItems, planReview, reviewMinutes } from './srs.js'; import { github, sync } from './sync.js'; import { KINDS, makeSet, gradeFree, makePhotoSet, makeUsage, makeDrill } from './ai.js'; import * as P from './practice.js'; import * as Dict from './dict.js'; import { PHOTO, plan as photoPlan, split, shrink, finalPlan } from './photo.js';
 import { readSource } from './files.js'; import * as W from './words.js'; import { makeWords, findWords } from './ai.js';
 import { pack, unpack, vault } from './settings.js';
 
@@ -9,11 +9,11 @@ const { local, all, uid } = St;
 const DEF = { min: { study: 20, test: 5, reflect: 3, rest: 2, review: 5 }, nq: 20, turns: [{ m: 'vocab:2' }, { m: 'grammar:auto' }, { m: 'vocab:2' }, { m: 'grammar:auto' }], schedule: [], who: '1', goal: '', repo: '', token: '', key: '', limit: 20, photo: {} };
 const saved = local.get('settings', {}); const cfg = { ...DEF, ...saved, min: { ...DEF.min, ...saved.min } };
 const save = async () => { cfg.at = Date.now(); const a = local.set('settings', cfg), b = await vault.put(cfg); if (!a && !b) toast('この画面では設定を保存できません。プライベートブラウズを使っていないか確かめてください'); };
-let base = [], topics = [], videos = [], builtin = [], vsub = '', sess = local.get('session'), view = 'home', viewer = cfg.who, count = null, busy = '', away = false, lastSync = '';
+let base = [], topics = [], videos = [], builtin = [], drills0 = [], vsub = '', sess = local.get('session'), view = 'home', viewer = cfg.who, count = null, busy = '', away = false, lastSync = '';
 let hideJa = false, aiForm = { kind: 'reading', range: '' }, photoKind = 'vocab', shots = [];
 let add = { src: '', name: '', text: '', url: '', from: '', file: '' }, prog = '', wf = { sort: 'date' }, wmax = 50, openW = '', editW = false, added = null;
 // 下のメニュー。group の画面は「その他」の中に置く
-const TABS = [['home', '今日'], ['sets', '問題'], ['words', 'ボクタン'], ['record', '記録'], ['more', 'その他']];
+const TABS = [['home', '今日'], ['sets', '問題'], ['words', 'ボクタン'], ['practice', '実戦'], ['record', '記録'], ['more', 'その他']];
 const MORE = [['dict', '英英辞書', '知っている単語を、英語の定義と組み合わせで確かめる'], ['photo', '写真から暗記テスト', '教材のページを撮り、その範囲のテストを作る'], ['videos', '講義動画', 'YouTubeの講義で学び、そのままテストへ進む'], ['settings', '設定', '時間、自動開始、GitHubへの保存、APIキー']];
 
 /* ---- 履歴から読み出すもの ---- */
@@ -153,7 +153,7 @@ async function doSync(loud) {
     const seen = all.length ? local.get('seen:' + cfg.repo, {}) : {};
     const r = await sync(github(cfg), { ...St, merge: St.merge }, seen, () => ['1', '2'].filter(w => mine(w).length).map(w => [`summary-${w}.md`, Stat.summaryMarkdown(nameOf(w), mine(w), Date.now())]));
     local.set('seen:' + cfg.repo, seen); lastSync = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }); $('#status').textContent = `GitHubに保存済み ${lastSync}`;
-    if (r.got && !sess && !['settings', 'sets', 'photo', 'add', 'words'].includes(view)) render(); if (loud) toast('GitHubと同期しました');
+    if (r.got && !sess && !['settings', 'sets', 'photo', 'practice', 'add', 'words'].includes(view)) render(); if (loud) toast('GitHubと同期しました');
   } catch (e) { $('#status').textContent = '未保存(端末内に保管)'; if (loud) toast(e instanceof TypeError ? 'GitHubに接続できません。通信環境を確かめてください' : e.message); } finally { syncing = false; }
 }
 async function ai(label, job) {
@@ -193,8 +193,43 @@ async function addShots(files) {
 }
 async function gradeOne(id) {
   const e = all.find(x => x.id === id), it = items().find(x => x.id === e.item);
-  const r = await ai(id, () => gradeFree(cfg.key, { ...e, passage: it?.passage, goal: cfg.goal })); if (!r) return;
+  const r = await ai(id, () => gradeFree(cfg.key, { ...e, passage: it?.passage ?? drills().find(d => e.item.startsWith(`p:${d.id}:`))?.passage, goal: cfg.goal })); if (!r) return;
   log({ k: 'grade', ref: id, item: e.item, skill: e.skill, subject: e.subject, who: e.who, score: r.score, good: r.good, fix: r.fix, revised: r.revised, by: 'ai' }); render(); doSync();
+}
+
+/* ---- 実戦(本体は practice.js) ---- */
+let drill = local.get('drill'), opened = null;
+const keepDrill = () => local.set('drill', drill);
+const drills = () => [...drills0, ...all.filter(e => e.k === 'drill').map(e => e.drill)];
+const battles = (who = cfg.who) => mine(who).filter(e => e.k === 'battle');
+function myWords() { // 同じ語は1つにまとめ、定着の状態を付ける
+  const by = new Map(), st = Stat.wordStates(knownOnly(mine()), Stat.wordOf);
+  for (const x of items()) if (x.type === 'vocab') { const k = x.word.toLowerCase(); if (!by.has(k)) by.set(k, { ...x, state: st.get(k)?.state ?? 'new', id: st.get(k)?.id ?? x.id }); }
+  return by;
+}
+function practiceView() {
+  const e = opened && all.find(x => x.id === opened), d = drills().find(x => x.id === (e?.pid ?? drill?.pid));
+  if (e && d) { const w = myWords(); return P.resultView(d, e, { freeCard, wordOf: x => w.get(x.toLowerCase()) }); }
+  if (drill && d) return P.examView(d, drill);
+  return P.homeView({ drills: drills(), battles: battles(), count: P.learned([...myWords().values()]).length, hasKey: !!cfg.key, busy, spent: spent(), limit: cfg.limit });
+}
+function beginDrill(d) { drill = P.begin(d, Date.now()); opened = null; keepDrill(); render(); scrollTo(0, 0); }
+async function createDrill() {
+  const past = battles().slice(-5), by = new Map(drills().map(d => [d.id, d])), used = new Set(past.flatMap(e => by.get(e.pid)?.blanks.map(b => b.word.toLowerCase()) ?? []));
+  const words = P.candidates([...myWords().values()], base.filter(x => x.unit === 'vocab:1' || x.unit === 'vocab:2'), used), topic = Q.shuffle(P.TOPICS)[0];
+  const r = await ai('drill', () => makeDrill(cfg.key, { words, topic, recent: past.map(e => e.title), goal: cfg.goal }, P.cleanDrill)); if (!r) return;
+  const d = { id: uid(), ...r.drill }; log({ k: 'drill', drill: d }); doSync();
+  if (view === 'practice' && !drill && !opened && !sess) beginDrill(d); else toast('実戦の新しい問題ができました');
+}
+async function markDrill() {
+  const d = drills().find(x => x.id === drill.pid), empty = drill.picks.filter(x => !x).length + drill.texts.filter(x => !x.trim()).length;
+  if (empty && !twice('bmark', `まだ答えていない問題が${empty}問あります。このまま採点するなら、もう一度押してください`)) return;
+  const w = myWords(), s = drill; drill = null; keepDrill();
+  d.blanks.forEach((b, i) => { const ok = s.picks[i] === b.answer; log({ k: 'answer', item: w.get(b.word.toLowerCase())?.id ?? `p:${d.id}:${i}`, skill: '実戦：空所補充', subject: '英語', ok, mode: 'battle', ...(!ok && s.picks[i] && { given: s.picks[i] }) }); });
+  const frees = d.lines.map((l, i) => s.texts[i].trim() ? log({ k: 'free', item: `p:${d.id}:${i}`, skill: '実戦：下線部和訳', subject: '英語', q: `次の英文を、本文の流れに合うように和訳する。\n${l.text}`, answer: l.answer, explain: l.explain, text: s.texts[i].trim() }).id : null);
+  opened = log({ k: 'battle', pid: d.id, title: d.theme, picks: s.picks, frees, score: P.scoreOf(d, s.picks), total: d.blanks.length, min: Math.max(1, Math.min(30, Math.round((Date.now() - s.start) / 6e4))) }).id;
+  render(); scrollTo(0, 0); doSync();
+  if (cfg.key && !busy && spent() < cfg.limit) for (const id of frees) if (id && !sess) await gradeOne(id); // 和訳は続けてAIが採点する
 }
 
 /* ---- 画面 ---- */
@@ -325,6 +360,7 @@ function record_() {
   <h2>分野別の正答率</h2><p class="sub">直近30問で計算し、弱い順に並べています。</p>${sk.length ? sk.map(s => `<div class="bar">${esc(s.skill)}<span>${Math.round(s.rate * 100)}%(${s.ok}/${s.n})</span><i style="--f:${s.rate * 100}%;${s.n >= 5 && s.rate < 0.75 ? '--c:var(--miss)' : ''}"></i></div>`).join('') : '<p>まだ記録がありません。</p>'}
   ${hard.length ? `<h2>くり返し間違えている項目</h2>${hard.map(([x, h]) => `<div class="word"><div><b>${esc(x.word ?? x.q)}</b>　${esc(x.ja ?? x.answer)}</div><span class="fix">${h.lapses}回</span></div>`).join('')}` : ''}
   ${frees.length ? `<h2>記述の答案</h2>${frees.map(e => freeCard(e.id)).join('')}` : ''}
+  ${battles(viewer).length ? `<h2>実戦</h2>${battles(viewer).slice(-5).reverse().map(P.historyRow).join('')}` : ''}
   <h2>最近のターン</h2>${turns.slice(-12).reverse().map(e => `<div class="turn row"><span>${e.d.slice(5).replace('-', '/')}　${esc(e.title)}${e.video ? `<br><span class="sub">${esc(e.video)}</span>` : ''}</span><b class="fix">${e.total ? `${e.score}/${e.total}` : '記述'}</b></div>`).join('') || '<p>まだ記録がありません。</p>'}`;
 }
 function builtinView() {
@@ -498,7 +534,7 @@ function countdown() { return `<div class="count"><h1>まもなく始まりま�
 function render() {
   if (away) { app.innerHTML = '<h1>別のタブで開いています</h1><p>記録が重ならないよう、このタブは止めました。</p><button class="go" data-act="reload">このタブで続ける</button>'; $('#nav').innerHTML = ''; return; }
   const full = sess || count != null; document.body.classList.toggle('busy', !!full);
-  const y = scrollY; app.innerHTML = count != null ? countdown() : sess ? session() : { home, record: record_, photo: photoView, sets: setsView, videos: videoView, dict: dictView, settings, words: wordsView, add: addView, more: moreView }[view](); scrollTo(0, y);
+  const y = scrollY; app.innerHTML = count != null ? countdown() : sess ? session() : { home, record: record_, photo: photoView, sets: setsView, videos: videoView, practice: practiceView, dict: dictView, settings, words: wordsView, add: addView, more: moreView }[view](); scrollTo(0, y);
   $('#nav').innerHTML = full ? '' : TABS.map(([v, t]) => `<button data-act="go" data-v="${v}" ${v === (view === 'add' ? 'sets' : MORE.some(x => x[0] === view) ? 'more' : view) ? 'aria-current="page"' : ''}>${t}</button>`).join('');
 }
 function go(v) { view = v; if (v === 'dict') Dict.load(text).then(() => view === 'dict' && !sess && render()); if (v === 'record') viewer = cfg.who; render(); scrollTo(0, 0); }
@@ -526,6 +562,9 @@ const act = {
   retrynext: () => { sess.retry.fb = null; if (!sess.retry.qs.length) { sess.retry = null; toast('全部できました'); } keep(); render(); },
   grade: gradeOne, self: (v, el) => { const e = all.find(x => x.id === v); log({ k: 'grade', ref: v, item: e.item, skill: e.skill, subject: e.subject, who: e.who, score: +el.dataset.s, by: 'self' }); render(); },
   point: (v, el) => { const n = $(`#pt-${v}`).value; if (n === '' || !(+n >= 0 && +n <= 100)) return toast('0から100までの点数を入れてください'); act.self(v, { dataset: { s: Math.round(+n) } }); },
+  bstart: () => beginDrill(P.nextDrill(drills(), battles())), bmake: createDrill, bmark: markDrill, bopen: v => { opened = v; view = 'practice'; render(); scrollTo(0, 0); },
+  bpick(v, el) { const s = drill, c = s.order[v][el.dataset.c]; s.picks[v] = s.picks[v] === c ? null : c; keepDrill(); render(); },
+  bquit() { if (drill && (drill.picks.some(Boolean) || drill.texts.some(t => t.trim())) && !twice('bquit', 'ここまでの答えは消えます。やめるなら、もう一度押してください')) return; drill = opened = null; keepDrill(); render(); scrollTo(0, 0); },
   make: createSet, weak: v => start([{ m: 'weak:' + v }], null), solve: v => start([{ m: 'set:' + v }], false), plan: v => { if (cfg.turns.length >= 6) return toast('ターンは6つまでです。先に1つ外してください'); cfg.turns.push({ m: 'set:' + v }); save(); toast('今日のターンに足しました'); },
   delset: v => { if (!twice('del' + v, '削除するなら、もう一度押してください')) return; log({ k: 'setdel', ref: v }); cfg.turns = cfg.turns.filter(t => t.m !== 'set:' + v && !(t.m.startsWith('src:') && !sets().some(s => s.from && 'src:' + s.src === t.m))); if (!cfg.turns.length) cfg.turns = [{ m: 'vocab:2' }]; save(); render(); doSync(); },
   addshots: () => addShots_(), addedok: () => { added = null; render(); },
@@ -546,7 +585,7 @@ const act = {
 function retried(given) { const y = sess.retry, q = y.qs.shift(), ok = Q.grade(q, given); log({ k: 'answer', item: q.item, skill: q.skill, subject: q.subject, ok, mode: 'retry', sid: sess.id }); if (!ok) y.qs.push(q); y.fb = { ok, q }; keep(); render(); }
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) act[el.dataset.act](el.dataset.v, el); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ans' && e.target.tagName === 'INPUT' && !e.isComposing) act.submit(); });
-document.addEventListener('input', e => { if (e.target.id === 'range') aiForm.range = e.target.value; if (e.target.dataset.add) { add[e.target.dataset.add] = e.target.value; if (e.target.dataset.add === 'text') $('#wn').textContent = W.parseLines(add.text).length; } const k = e.target.dataset.set; if (k && k !== 'who') { cfg[k] = e.target.value.trim(); save(); } }); // 入力欄を離れる前に画面が閉じても残す
+document.addEventListener('input', e => { if (e.target.id === 'range') aiForm.range = e.target.value; if (e.target.dataset.add) { add[e.target.dataset.add] = e.target.value; if (e.target.dataset.add === 'text') $('#wn').textContent = W.parseLines(add.text).length; } if (e.target.dataset.btext) { drill.texts[e.target.dataset.btext] = e.target.value; keepDrill(); } const k = e.target.dataset.set; if (k && k !== 'who') { cfg[k] = e.target.value.trim(); save(); } }); // 入力欄を離れる前に画面が閉じても残す
 document.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
   if (d.turn) { const t = cfg.turns[d.turn]; t[d.f] = el.value.trim(); if (d.f !== 'm') delete t.vid; save(); }
@@ -592,9 +631,9 @@ const fromHash = () => { if (location.hash === '#auto') { history.replaceState(n
 try { const ch = new BroadcastChannel('lms'); ch.onmessage = () => { away = true; render(); }; ch.postMessage('open'); } catch { /* 非対応 */ }
 const text = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
 try {
-  const [v, g, vd, bs, kept] = await Promise.all([text('content/vocab.tsv'), text('content/grammar.json'), text('content/videos.tsv'), text('content/sets.json'), vault.get(), St.open()]);
+  const [v, g, vd, bs, pr, kept] = await Promise.all([text('content/vocab.tsv'), text('content/grammar.json'), text('content/videos.tsv'), text('content/sets.json'), text('content/practice.json'), vault.get(), St.open()]);
   if (kept && (kept.at ?? 0) > (cfg.at ?? 0)) { Object.assign(cfg, kept, { min: { ...DEF.min, ...kept.min } }); viewer = cfg.who; local.set('settings', cfg); } else if (saved.token || saved.key) vault.put(cfg);
-  topics = JSON.parse(g); videos = Q.parseVideos(vd); builtin = JSON.parse(bs); base = [...Q.parseVocab(v), ...Q.parseGrammar(topics), ...builtin.flatMap(Q.setItems)];
+  topics = JSON.parse(g); videos = Q.parseVideos(vd); builtin = JSON.parse(bs); drills0 = JSON.parse(pr); base = [...Q.parseVocab(v), ...Q.parseGrammar(topics), ...builtin.flatMap(Q.setItems)];
   cfg.turns = cfg.turns.filter(t => t?.m); if (!cfg.turns.length) cfg.turns = DEF.turns;
   render(); fromHash(); setInterval(beat, 1000); keepAwake(); doSync();
   addEventListener('hashchange', fromHash); document.addEventListener('visibilitychange', () => { keepAwake(); if (document.visibilityState === 'visible' && !sess) doSync(); });
