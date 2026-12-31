@@ -1,1 +1,1 @@
-{"name":"学習リズム帳","short_name":"リズム帳","start_url":"./","display":"standalone","background_color":"#ffffff","theme_color":"#26324a","lang":"ja","icons":[{"src":"icon.svg?v=2","sizes":"any","type":"image/svg+xml"},{"src":"icon.png?v=2","sizes":"512x512","type":"image/png"}]}
+{"name":"ボクタン","short_name":"ボクタン","start_url":"./","display":"standalone","background_color":"#ffffff","theme_color":"#26324a","lang":"ja","icons":[{"src":"icon.png?v=3","sizes":"512x512","type":"image/png"}]}
