@@ -261,3 +261,11 @@ test('単語テストのオプション: 割合、優先順、形式、採点', 
   }
   const p = Q.makeQuestion({ id: 'w:1:x', type: 'vocab', word: 'apply for 〜', ja: '〜に申し込む' }, vocab, { form: 'spell' }); assert.ok(Q.grade(p, 'apply for')); assert.match(p.q, /2語/);
 });
+test('2枚1組の写真: 教材の例文を使い、ない語だけAIの例文にする', async () => {
+  const reply = data => ({ ok: true, json: async () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(data) }], usage: {} }) }), base = { pos: 'v', ja: '捨てる', level: 2, cefr: 'B2' };
+  const f = await AI.findWords('k', { shots: ['data:,a', 'data:,b'], pair: true }, async (_, o) => { assert.match(JSON.parse(o.body).system, /2枚で1組/); return reply({ words: [{ word: 'abandon', ja: '捨てる', ex: 'Book one.', exja: '' }, { word: 'adopt', ja: '採用する', ex: '', exja: '' }] }); });
+  assert.deepEqual(f.words[1], { word: 'adopt', ja: '採用する' });
+  const r = await AI.makeWords('k', { list: f.words }, async (_, o) => { assert.match(o.body, /例文: Book one/); return reply({ words: [{ given: 'abandon', word: 'abandon', ...base, ex: 'AI one.', exja: '訳' }, { given: 'adopt', word: 'adopt', ...base, ex: 'AI two.', exja: '訳2' }] }); });
+  assert.deepEqual(r.words.map(w => [w.ex, w.exja, w.exby]), [['Book one.', '訳', 'book'], ['AI two.', '訳2', undefined]]);
+  const c = AI.cleanPhoto({ title: 't', questions: [], words: [{ word: 'a', ...base, ex: 'B.', exja: '訳', book: true }] }, { kind: 'vocab', study: 20, test: 7 }, PHOTO.vocab); assert.equal(c.words[0].exby, 'book');
+});
