@@ -57,11 +57,12 @@ export function catalog(items, events, gone = new Map()) {
     const key = x.word.toLowerCase(), st = states.get(key), own = !mine(x);
     if (own && (!(done.has(x.id) || seen.has(x.id)) || gone.get(key)?.del)) continue; // 内蔵の語は、学習するかテストしてから一覧に入る
     const src = own ? BUILTIN : x.src, d = own ? [seen.get(x.id), done.has(x.id) ? st?.first : null].filter(Boolean).sort()[0] : x.d, old = by.get(key);
-    if (!old) by.set(key, { key, word: x.word, pos: x.pos, ja: x.ja, ex: x.ex, exja: x.exja, level: x.level, cefr: x.cefr, srcs: [src], d, ids: [x.id], state: st?.state ?? 'new', stage: cards.get(key)?.stage ?? 0 });
+    if (!old) by.set(key, { key, word: x.word, pos: x.pos, ja: x.ja, ex: x.ex, exja: x.exja, exby: x.exby, level: x.level, cefr: x.cefr, srcs: [src], d, ids: [x.id], state: st?.state ?? 'new', stage: cards.get(key)?.stage ?? 0 });
     else {
       if (!old.srcs.includes(src)) old.srcs.push(src);
       old.ids.push(x.id); if (d < old.d) old.d = d;
-      for (const k of ['pos', 'ex', 'exja', 'level', 'cefr']) old[k] ??= x[k];
+      if (x.exby === 'book' && old.exby !== 'book' || !old.ex) Object.assign(old, { ex: x.ex, exja: x.exja, exby: x.exby }); // 教材の例文を優先する
+      for (const k of ['pos', 'level', 'cefr']) old[k] ??= x[k];
     }
   }
   for (const w of by.values()) { const last = states.get(w.key)?.id; w.ids.sort((a, b) => (b === last) - (a === last)); } // 最後に解いた番号を先頭に
